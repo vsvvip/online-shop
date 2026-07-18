@@ -1,0 +1,17 @@
+{
+  "name": "jojo-looks-server",
+  "version": "1.0.0",
+  "description": "Backend API for the JOJO Looks clothing store (prototype)",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "jojo-looks": "file:..",
+    "multer": "^2.0.1"
+  }
+}

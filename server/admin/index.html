@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JOJO · Админ-панель</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Montserrat:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet" />
+  <style>
+    :root{--black:#0a0a0a;--ink:#141414;--gold:#c9a84c;--gold-light:#f0d080;--off:#f5f0e8;--muted:#8a8378;--card:#151311;--line:rgba(201,168,76,.18);--crimson:#8b0000;--green:#2e7d32}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--black);color:var(--off);font-family:'Montserrat',sans-serif;-webkit-font-smoothing:antialiased}
+    a{color:var(--gold);text-decoration:none}
+    .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+    header{position:sticky;top:0;z-index:10;background:rgba(10,10,10,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+    header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px}
+    .logo{font-family:'Bebas Neue';font-size:30px;letter-spacing:3px;color:var(--gold)}
+    .logo small{font-family:'Playfair Display';font-style:italic;font-size:13px;color:var(--off);margin-left:6px}
+    h1{font-family:'Playfair Display';font-weight:900;font-size:34px;margin:24px 0 4px}
+    h2{font-family:'Playfair Display';font-size:24px;margin:0 0 16px}
+    .muted{color:var(--muted)}
+    .eyebrow{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+    .card{background:var(--card);border:1px solid var(--line);padding:20px;margin-bottom:24px}
+    label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 5px}
+    input,select,textarea{width:100%;background:#0f0e0c;border:1px solid var(--line);color:var(--off);padding:10px 12px;font-size:14px;font-family:inherit}
+    input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
+    textarea{min-height:64px;resize:vertical}
+    .grid{display:grid;gap:14px}
+    .g2{grid-template-columns:1fr 1fr}
+    .g3{grid-template-columns:1fr 1fr 1fr}
+    @media(max-width:640px){.g2,.g3{grid-template-columns:1fr}}
+    .field{margin-bottom:14px}
+    .btn{display:inline-flex;align-items:center;gap:8px;justify-content:center;border:1px solid transparent;padding:11px 18px;font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;transition:.2s;font-family:inherit}
+    .btn-gold{background:var(--gold);color:#000}
+    .btn-gold:hover{background:var(--gold-light)}
+    .btn-out{background:transparent;color:var(--off);border-color:var(--line)}
+    .btn-out:hover{border-color:var(--gold);color:var(--gold)}
+    .btn-danger{background:transparent;color:#e06a6a;border-color:rgba(224,106,106,.4)}
+    .btn-danger:hover{background:rgba(139,0,0,.2)}
+    .btn:disabled{opacity:.45;cursor:not-allowed}
+    table{width:100%;border-collapse:collapse}
+    th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+    th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+    .thumb{width:44px;height:56px;object-fit:cover;border:1px solid var(--line)}
+    .tag{display:inline-block;border:1px solid var(--line);padding:2px 8px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--gold)}
+    .price{font-family:'Playfair Display';color:var(--gold);white-space:nowrap}
+    .row-actions{display:flex;gap:8px;justify-content:flex-end}
+    .icon-btn{background:transparent;border:1px solid var(--line);color:var(--muted);padding:6px 10px;cursor:pointer;font-size:12px}
+    .icon-btn:hover{border-color:var(--gold);color:var(--gold)}
+    .toast{position:fixed;bottom:24px;right:24px;background:var(--ink);border:1px solid var(--gold);padding:14px 18px;font-size:14px;z-index:50;animation:sl .3s ease}
+    .toast.err{border-color:#e06a6a;color:#e06a6a}
+    @keyframes sl{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+    .center{min-height:70vh;display:flex;align-items:center;justify-content:center}
+    .login{max-width:360px;width:100%}
+    .hidden{display:none}
+    .divider{height:1px;background:var(--line);margin:18px 0}
+    .hint{font-size:12px;color:var(--muted);margin-top:6px}
+    details summary{cursor:pointer;color:var(--gold);font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}
+    .form-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .uploader{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px dashed var(--line);padding:16px;transition:.2s}
+    .uploader.drag{border-color:var(--gold);background:rgba(201,168,76,.06)}
+    .img-preview{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+    .img-preview .ph{position:relative;width:72px;height:90px;border:1px solid var(--line);overflow:hidden}
+    .img-preview .ph img{width:100%;height:100%;object-fit:cover}
+    .img-preview .ph button{position:absolute;top:2px;right:2px;width:20px;height:20px;border:none;background:rgba(0,0,0,.7);color:#fff;cursor:pointer;font-size:13px;line-height:1;border-radius:50%}
+    .img-preview .ph button:hover{background:var(--crimson)}
+  </style>
+</head>
+<body>
+  <header><div class="wrap">
+    <div><span class="logo">JOJO<small>admin</small></span></div>
+    <div style="display:flex;gap:14px;align-items:center">
+      <a href="http://localhost:3000/" target="_blank" rel="noopener">Открыть магазин ↗</a>
+      <button class="icon-btn" id="logoutBtn">Выход</button>
+    </div>
+  </div></header>
+
+  <!-- Login -->
+  <div id="loginView" class="center">
+    <div class="card login">
+      <div class="eyebrow">Панель представителя</div>
+      <h2 style="margin-top:8px">Вход в админку</h2>
+      <div class="field">
+        <label>Ключ администратора</label>
+        <input id="keyInput" type="password" placeholder="jojo-admin" />
+        <div class="hint">По умолчанию: <b>jojo-admin</b> (можно сменить через переменную ADMIN_KEY на сервере)</div>
+      </div>
+      <button class="btn btn-gold" id="loginBtn" style="width:100%">Войти</button>
+      <div id="loginErr" class="hint" style="color:#e06a6a"></div>
+    </div>
+  </div>
+
+  <!-- App -->
+  <div id="appView" class="hidden">
+    <div class="wrap">
+      <div class="eyebrow" style="margin-top:24px">Управление товарами</div>
+      <h1 id="formTitle">Добавить товар</h1>
+      <p class="muted" style="margin-top:0">Заполни поля и нажми «Сохранить». Товар сразу появится в магазине.</p>
+
+      <form id="productForm" class="card">
+        <div class="form-head">
+          <h2 id="formCardTitle">Новый товар</h2>
+          <button type="button" class="btn btn-out hidden" id="cancelEdit">Отменить редактирование</button>
+        </div>
+
+        <div class="grid g3">
+          <div>
+            <label>Тип</label>
+            <select id="kind">
+              <option value="look">Готовый лук (комплект)</option>
+              <option value="item">Отдельная вещь</option>
+            </select>
+          </div>
+          <div id="slotWrap">
+            <label>Слот (для примерочной)</label>
+            <select id="slot">
+              <option value="top">Верх</option>
+              <option value="bottom">Низ</option>
+              <option value="shoes">Обувь</option>
+              <option value="outer">Верхняя одежда</option>
+              <option value="head">Головной убор</option>
+              <option value="accessory">Аксессуар</option>
+            </select>
+          </div>
+          <div>
+            <label>Название</label>
+            <input id="name" placeholder="Напр. Toshkent Casual" />
+          </div>
+        </div>
+
+        <div class="grid g3" style="margin-top:14px">
+          <div><label>Цена (сум)</label><input id="price" type="number" min="0" placeholder="549000" /></div>
+          <div><label>Старая цена (для скидки, необяз.)</label><input id="originalPrice" type="number" min="0" placeholder="620000" /></div>
+          <div><label>На складе (шт.)</label><input id="stock" type="number" min="0" placeholder="10" /></div>
+        </div>
+
+        <div class="grid g3" style="margin-top:14px">
+          <div>
+            <label>Категория (стиль)</label>
+            <select id="category">
+              <option value="casual">Casual</option>
+              <option value="street">Street</option>
+              <option value="classic">Classic</option>
+              <option value="sport">Sport</option>
+              <option value="minimalist">Minimalist</option>
+            </select>
+          </div>
+          <div>
+            <label>Сезон</label>
+            <select id="season">
+              <option value="all">Всесезон</option>
+              <option value="summer">Лето</option>
+              <option value="autumn">Осень</option>
+              <option value="winter">Зима</option>
+              <option value="spring">Весна</option>
+            </select>
+          </div>
+          <div><label>Популярность 0-100 (сортировка)</label><input id="popularity" type="number" min="0" max="100" placeholder="50" /></div>
+        </div>
+
+        <div class="grid g2" style="margin-top:14px">
+          <div><label>Размеры (через запятую)</label><input id="sizes" placeholder="S, M, L, XL" /></div>
+          <div><label>Цвета (англ., через запятую)</label><input id="colors" placeholder="black, white, gray" />
+            <div class="hint">Допустимые: black, white, gray, blue, beige, green, brown</div>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:14px">
+          <label>Фото товара</label>
+          <div class="uploader" id="dropZone">
+            <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp,image/*" multiple hidden />
+            <button type="button" class="btn btn-out" id="pickBtn">📷 Загрузить фото с компьютера</button>
+            <span class="hint" style="margin:0">jpg, png, webp, gif · до 8 МБ · можно несколько · перетащи сюда файлы</span>
+          </div>
+          <div id="uploadStatus" class="hint"></div>
+          <div id="imgPreview" class="img-preview"></div>
+          <details style="margin-top:8px">
+            <summary style="font-size:12px">…или добавить по ссылке (URL)</summary>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <input id="urlInput" placeholder="https://…/photo.jpg" />
+              <button type="button" class="btn btn-out" id="addUrlBtn">Добавить</button>
+            </div>
+          </details>
+          <div class="hint">Если ни одного фото не добавлено — подставятся картинки-заглушки.</div>
+        </div>
+
+        <div class="grid g2" style="margin-top:14px">
+          <div><label>Описание (RU)</label><textarea id="desc_ru" placeholder="Описание на русском"></textarea></div>
+          <div><label>Описание (UZ)</label><textarea id="desc_uz" placeholder="O‘zbekcha tavsif"></textarea></div>
+        </div>
+
+        <div id="itemsWrap" class="field" style="margin-top:14px">
+          <label>Состав лука — названия вещей (через запятую)</label>
+          <input id="items" placeholder="Футболка Basic, Шорты Chino, Кроссовки White" />
+          <div class="hint">Только для готовых луков.</div>
+        </div>
+
+        <details style="margin-top:8px">
+          <summary>Дополнительно (совет стилиста, материалы, уход)</summary>
+          <div class="grid g2">
+            <div><label>Совет стилиста (RU)</label><textarea id="stylist_ru"></textarea></div>
+            <div><label>Совет стилиста (UZ)</label><textarea id="stylist_uz"></textarea></div>
+          </div>
+          <div class="grid g2" style="margin-top:14px">
+            <div><label>Материалы (RU)</label><input id="mat_ru" /></div>
+            <div><label>Материалы (UZ)</label><input id="mat_uz" /></div>
+          </div>
+          <div class="grid g2" style="margin-top:14px">
+            <div><label>Уход (RU)</label><input id="care_ru" /></div>
+            <div><label>Уход (UZ)</label><input id="care_uz" /></div>
+          </div>
+        </details>
+
+        <div class="divider"></div>
+        <button type="submit" class="btn btn-gold" id="saveBtn">Сохранить товар</button>
+      </form>
+
+      <div class="form-head">
+        <h2 id="listTitle">Товары</h2>
+        <button class="btn btn-out" id="reloadBtn">Обновить список</button>
+      </div>
+      <div class="card" style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Фото</th><th>Название</th><th>Тип</th><th>Категория</th><th>Цена</th><th>Склад</th><th></th></tr></thead>
+          <tbody id="rows"><tr><td colspan="7" class="muted">Загрузка…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const API = ''; // same origin as this page (server :4000)
+    let KEY = localStorage.getItem('jojo-admin-key') || '';
+    let editingId = null;
+    let catalog = [];
+    let productImages = []; // urls for the product currently in the form
+
+    const fmt = (n) => new Intl.NumberFormat('ru-RU').format(n) + ' сум';
+    const CAT = { casual:'Casual', street:'Street', classic:'Classic', sport:'Sport', minimalist:'Minimalist' };
+
+    function toast(msg, isErr) {
+      const el = document.createElement('div');
+      el.className = 'toast' + (isErr ? ' err' : '');
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    async function api(path, opts = {}) {
+      const res = await fetch(API + path, {
+        ...opts,
+        headers: { 'Content-Type': 'application/json', 'x-admin-key': KEY, ...(opts.headers || {}) },
+      });
+      if (res.status === 401) { logout(); throw new Error('Неверный ключ'); }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Ошибка запроса');
+      return data;
+    }
+
+    function showApp() { $('loginView').classList.add('hidden'); $('appView').classList.remove('hidden'); }
+    function showLogin() { $('appView').classList.add('hidden'); $('loginView').classList.remove('hidden'); }
+    function logout() { localStorage.removeItem('jojo-admin-key'); KEY = ''; showLogin(); }
+
+    async function tryLogin(key) {
+      KEY = key;
+      $('loginErr').textContent = '';
+      try {
+        await api('/api/admin/catalog');
+        localStorage.setItem('jojo-admin-key', key);
+        showApp();
+        loadCatalog();
+      } catch (e) {
+        $('loginErr').textContent = e.message;
+      }
+    }
+
+    $('loginBtn').onclick = () => tryLogin($('keyInput').value.trim());
+    $('keyInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('loginBtn').click(); });
+    $('logoutBtn').onclick = logout;
+    $('reloadBtn').onclick = loadCatalog;
+
+    // toggle slot/items fields based on kind
+    function syncKindFields() {
+      const isItem = $('kind').value === 'item';
+      $('slotWrap').style.visibility = isItem ? 'visible' : 'hidden';
+      $('itemsWrap').style.display = isItem ? 'none' : 'block';
+    }
+    $('kind').onchange = syncKindFields;
+
+    async function loadCatalog() {
+      $('rows').innerHTML = '<tr><td colspan="7" class="muted">Загрузка…</td></tr>';
+      try {
+        const { catalog: c } = await api('/api/admin/catalog');
+        catalog = c;
+        renderRows();
+      } catch (e) {
+        $('rows').innerHTML = '<tr><td colspan="7" class="muted">' + e.message + '</td></tr>';
+      }
+    }
+
+    function renderRows() {
+      $('listTitle').textContent = 'Товары (' + catalog.length + ')';
+      if (!catalog.length) { $('rows').innerHTML = '<tr><td colspan="7" class="muted">Пусто</td></tr>'; return; }
+      $('rows').innerHTML = catalog.map((l) => `
+        <tr>
+          <td><img class="thumb" src="${(l.images && l.images[0]) || ''}" alt="" /></td>
+          <td>${esc(l.name)}</td>
+          <td><span class="tag">${l.kind === 'item' ? 'Вещь' : 'Лук'}</span></td>
+          <td>${CAT[l.category] || l.category}</td>
+          <td class="price">${fmt(l.price)}</td>
+          <td>${l.stock}</td>
+          <td><div class="row-actions">
+            <button class="icon-btn" data-edit="${l.id}">Изм.</button>
+            <button class="icon-btn" data-del="${l.id}">Удал.</button>
+          </div></td>
+        </tr>`).join('');
+      $('rows').querySelectorAll('[data-edit]').forEach((b) => b.onclick = () => editProduct(b.dataset.edit));
+      $('rows').querySelectorAll('[data-del]').forEach((b) => b.onclick = () => delProduct(b.dataset.del));
+    }
+
+    function esc(s) { return String(s || '').replace(/[&<>"]/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c])); }
+
+    // --- Product photos (upload from computer) ---
+    function renderImages() {
+      $('imgPreview').innerHTML = productImages.map((url, i) => `
+        <div class="ph"><img src="${esc(url)}" alt="" /><button type="button" data-rm="${i}" title="Убрать">×</button></div>
+      `).join('');
+      $('imgPreview').querySelectorAll('[data-rm]').forEach((b) => b.onclick = () => {
+        productImages.splice(Number(b.dataset.rm), 1);
+        renderImages();
+      });
+    }
+
+    async function uploadFiles(fileList) {
+      const files = Array.from(fileList || []).filter((f) => f.type.startsWith('image/'));
+      if (!files.length) { toast('Выбери файлы изображений (jpg, png, webp…)', true); return; }
+      const fd = new FormData();
+      files.forEach((f) => fd.append('photos', f));
+      $('uploadStatus').textContent = 'Загрузка ' + files.length + ' фото…';
+      try {
+        // Note: no Content-Type header — the browser sets multipart boundary itself.
+        const res = await fetch('/api/admin/upload', { method: 'POST', headers: { 'x-admin-key': KEY }, body: fd });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Ошибка загрузки');
+        productImages.push(...data.urls);
+        renderImages();
+        $('uploadStatus').textContent = 'Загружено: ' + data.urls.length + ' фото ✓';
+        toast('Фото загружено');
+      } catch (e) {
+        $('uploadStatus').textContent = '';
+        toast(e.message, true);
+      }
+    }
+
+    $('pickBtn').onclick = () => $('fileInput').click();
+    $('fileInput').onchange = (e) => { uploadFiles(e.target.files); e.target.value = ''; };
+    $('addUrlBtn').onclick = () => {
+      const u = $('urlInput').value.trim();
+      if (u) { productImages.push(u); $('urlInput').value = ''; renderImages(); }
+    };
+    const dz = $('dropZone');
+    ['dragover', 'dragenter'].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('drag'); }));
+    ['dragleave', 'drop'].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove('drag'); }));
+    dz.addEventListener('drop', (e) => uploadFiles(e.dataTransfer.files));
+
+    function fillForm(l) {
+      $('kind').value = l.kind || 'look';
+      $('slot').value = l.slot || 'top';
+      $('name').value = l.name || '';
+      $('price').value = l.price ?? '';
+      $('originalPrice').value = (l.originalPrice && l.originalPrice !== l.price) ? l.originalPrice : '';
+      $('stock').value = l.stock ?? '';
+      $('category').value = l.category || 'casual';
+      $('season').value = l.season || 'all';
+      $('popularity').value = l.popularity ?? '';
+      $('sizes').value = (l.sizes || []).join(', ');
+      $('colors').value = (l.colors || []).join(', ');
+      productImages = [...(l.images || [])];
+      renderImages();
+      $('uploadStatus').textContent = '';
+      $('desc_ru').value = l.description?.ru || '';
+      $('desc_uz').value = l.description?.uz || '';
+      $('items').value = (l.items || []).map((i) => i.name?.ru || '').filter(Boolean).join(', ');
+      $('stylist_ru').value = l.stylistNote?.ru || '';
+      $('stylist_uz').value = l.stylistNote?.uz || '';
+      $('mat_ru').value = l.materials?.ru || '';
+      $('mat_uz').value = l.materials?.uz || '';
+      $('care_ru').value = l.care?.ru || '';
+      $('care_uz').value = l.care?.uz || '';
+      syncKindFields();
+    }
+
+    function resetForm() {
+      editingId = null;
+      $('productForm').reset();
+      productImages = [];
+      renderImages();
+      $('uploadStatus').textContent = '';
+      $('formTitle').textContent = 'Добавить товар';
+      $('formCardTitle').textContent = 'Новый товар';
+      $('saveBtn').textContent = 'Сохранить товар';
+      $('cancelEdit').classList.add('hidden');
+      syncKindFields();
+    }
+    $('cancelEdit').onclick = resetForm;
+
+    function editProduct(id) {
+      const l = catalog.find((x) => x.id === id);
+      if (!l) return;
+      editingId = id;
+      fillForm(l);
+      $('formTitle').textContent = 'Редактировать товар';
+      $('formCardTitle').textContent = 'Редактирование: ' + l.name;
+      $('saveBtn').textContent = 'Сохранить изменения';
+      $('cancelEdit').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function delProduct(id) {
+      const l = catalog.find((x) => x.id === id);
+      if (!confirm('Удалить «' + (l ? l.name : id) + '»?')) return;
+      try {
+        await api('/api/admin/looks/' + id, { method: 'DELETE' });
+        toast('Товар удалён');
+        if (editingId === id) resetForm();
+        loadCatalog();
+      } catch (e) { toast(e.message, true); }
+    }
+
+    $('productForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const body = {
+        kind: $('kind').value,
+        slot: $('slot').value,
+        name: $('name').value,
+        price: $('price').value,
+        originalPrice: $('originalPrice').value,
+        stock: $('stock').value,
+        category: $('category').value,
+        season: $('season').value,
+        popularity: $('popularity').value,
+        sizes: $('sizes').value,
+        colors: $('colors').value,
+        images: productImages,
+        items: $('items').value.split(',').map((s) => s.trim()).filter(Boolean),
+        description: { ru: $('desc_ru').value, uz: $('desc_uz').value },
+        stylistNote: { ru: $('stylist_ru').value, uz: $('stylist_uz').value },
+        materials: { ru: $('mat_ru').value, uz: $('mat_uz').value },
+        care: { ru: $('care_ru').value, uz: $('care_uz').value },
+      };
+      if (!body.name.trim()) { toast('Укажите название', true); return; }
+      if (!body.price || Number(body.price) <= 0) { toast('Укажите цену', true); return; }
+      $('saveBtn').disabled = true;
+      try {
+        if (editingId) {
+          await api('/api/admin/looks/' + editingId, { method: 'PUT', body: JSON.stringify(body) });
+          toast('Изменения сохранены');
+        } else {
+          await api('/api/admin/looks', { method: 'POST', body: JSON.stringify(body) });
+          toast('Товар добавлен');
+        }
+        resetForm();
+        loadCatalog();
+      } catch (e) {
+        toast(e.message, true);
+      } finally {
+        $('saveBtn').disabled = false;
+      }
+    });
+
+    // Boot
+    syncKindFields();
+    if (KEY) tryLogin(KEY); else showLogin();
+  </script>
+</body>
+</html>

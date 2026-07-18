@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Server-generated data (regenerated from seed on first run)
+server/data/catalog.json
+server/uploads/
+
+# Logs / OS
+*.log
+.DS_Store
+Thumbs.db
