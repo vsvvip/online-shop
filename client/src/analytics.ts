@@ -6,7 +6,7 @@
 //
 // Как включить: создай счётчик на https://metrika.yandex.ru → впиши его номер
 // в YM_ID ниже (или задай VITE_YM_ID) и пересобери клиент.
-const YM_ID = ((import.meta as any).env?.VITE_YM_ID as string | undefined) || ''; // ← номер счётчика Metrica
+const YM_ID = ((import.meta as any).env?.VITE_YM_ID as string | undefined) || '112192806'; // ← номер счётчика Metrica
 
 declare global {
   interface Window {
