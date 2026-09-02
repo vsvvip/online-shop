@@ -8,9 +8,9 @@ export default function ToastHost() {
       {toasts.map((t) => (
         <div
           key={t.id}
-          className="toast-in flex items-center gap-3 border border-[var(--gold)] bg-[var(--ink)] px-4 py-3 text-sm shadow-2xl"
+          className="toast-in flex items-center gap-3 border border-[var(--accent)] bg-[var(--ink)] px-4 py-3 text-sm shadow-2xl"
         >
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--gold)] text-black">
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent)] text-white">
             <IconCheck width={15} height={15} />
           </span>
           {t.message}

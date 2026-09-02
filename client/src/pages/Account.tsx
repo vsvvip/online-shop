@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import type { Look, Order } from '../types';
 import { api } from '../api';
 import { useStore } from '../store';
 import { useT, useMoney } from '../i18n';
 import LookCard from '../components/LookCard';
 
-type Tab = 'orders' | 'profile' | 'favorites';
+type Tab = 'orders' | 'profile' | 'favorites' | 'support';
 
 export default function Account() {
   const t = useT();
@@ -15,12 +15,42 @@ export default function Account() {
   const setUser = useStore((s) => s.setUser);
   const favorites = useStore((s) => s.favorites);
 
-  const [tab, setTab] = useState<Tab>('orders');
+  const [searchParams] = useSearchParams();
+  const initialTab = (['orders', 'profile', 'favorites', 'support'] as const).includes(
+    searchParams.get('tab') as Tab
+  )
+    ? (searchParams.get('tab') as Tab)
+    : 'orders';
+  const [tab, setTab] = useState<Tab>(initialTab);
+
+  useEffect(() => {
+    const q = searchParams.get('tab') as Tab;
+    if (q && (['orders', 'profile', 'favorites', 'support'] as const).includes(q)) setTab(q);
+  }, [searchParams]);
   const [mode, setMode] = useState<'login' | 'register'>('login');
-  const [form, setForm] = useState({ name: '', email: '', password: '' });
+  const [form, setForm] = useState({ name: '', phone: '', password: '' });
   const [error, setError] = useState('');
   const [orders, setOrders] = useState<Order[]>([]);
   const [favLooks, setFavLooks] = useState<Look[]>([]);
+  const [loyalty, setLoyalty] = useState<Awaited<ReturnType<typeof api.getLoyalty>> | null>(null);
+  const [supText, setSupText] = useState('');
+  const [supMsg, setSupMsg] = useState('');
+  const [supBusy, setSupBusy] = useState(false);
+
+  const submitSupport = async () => {
+    if (!user || supText.trim().length < 5) { setSupMsg('Опишите проблему (мин. 5 символов)'); return; }
+    setSupBusy(true);
+    setSupMsg('');
+    try {
+      await api.support({ name: user.name, phone: user.phone, text: supText.trim() });
+      setSupMsg('Спасибо! Обращение отправлено — мы скоро ответим.');
+      setSupText('');
+    } catch (e) {
+      setSupMsg((e as Error).message);
+    } finally {
+      setSupBusy(false);
+    }
+  };
 
   const statusLabel: Record<Order['status'], string> = {
     processing: t('account.st_processing'),
@@ -30,7 +60,10 @@ export default function Account() {
   };
 
   useEffect(() => {
-    if (user) api.getOrders(user.email).then((r) => setOrders(r.orders)).catch(() => {});
+    if (user) {
+      api.getOrders(user.phone).then((r) => setOrders(r.orders)).catch(() => {});
+      api.getLoyalty(user.phone).then(setLoyalty).catch(() => {});
+    }
   }, [user]);
 
   useEffect(() => {
@@ -46,14 +79,37 @@ export default function Account() {
     setError('');
     try {
       const r = mode === 'login'
-        ? await api.login(form.email, form.password)
-        : await api.register(form.name, form.email, form.password);
+        ? await api.login(form.phone, form.password)
+        : await api.register(form.name, form.phone, form.password);
       setUser(r.user);
       useStore.getState().pushToast(`${t('account.welcome')}, ${r.user.name}!`);
     } catch (e2) {
       setError((e2 as Error).message);
     }
   };
+
+  // --- Favorites are stored locally and viewable without login ---
+  if (!user && tab === 'favorites')
+    return (
+      <div className="container-x py-12">
+        <h1 className="mb-8 font-display text-4xl">{t('account.favorites')}</h1>
+        {favLooks.length === 0 ? (
+          <div className="card py-16 text-center">
+            <p className="font-display text-2xl">{t('account.noFav')}</p>
+            <Link to="/catalog" className="btn btn-gold mt-6">{t('account.findFav')}</Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-5 md:grid-cols-3 xl:grid-cols-4">
+            {favLooks.map((l) => (
+              <LookCard key={l.id} look={l} />
+            ))}
+          </div>
+        )}
+        <div className="mt-10 text-center">
+          <button className="btn btn-ghost" onClick={() => setTab('orders')}>{t('account.login')}</button>
+        </div>
+      </div>
+    );
 
   // --- Auth gate ---
   if (!user)
@@ -71,8 +127,8 @@ export default function Account() {
             </div>
           )}
           <div>
-            <label className="label">{t('account.email')}</label>
-            <input className="field" type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@example.com" />
+            <label className="label">Телефон</label>
+            <input className="field" type="tel" required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+998 90 123 45 67" />
           </div>
           <div>
             <label className="label">{t('account.password')}</label>
@@ -95,19 +151,47 @@ export default function Account() {
   return (
     <div className="container-x py-12">
       <h1 className="mb-8 font-display text-4xl">{t('account.dashboard')}</h1>
+
+      {loyalty && (
+        <div className="card mb-8 p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span className="eyebrow">Программа лояльности</span>
+              <p className="mt-1 font-display text-2xl">
+                {loyalty.level > 0 ? `Уровень ${loyalty.level} · −${loyalty.percent}%` : 'Пока без уровня'}
+              </p>
+              <p className="text-sm text-[var(--muted)]">
+                {loyalty.level > 0
+                  ? 'Скидка применяется автоматически на кассе.'
+                  : 'Оформи первый заказ, чтобы открыть скидку.'}
+              </p>
+            </div>
+            <div className="text-right text-sm">
+              {loyalty.nextPercent ? (
+                <p className="text-[var(--muted)]">
+                  До −{loyalty.nextPercent}%: ещё <b className="text-[var(--gold)]">{loyalty.ordersToNext}</b> заказ(а)
+                </p>
+              ) : (
+                <p className="text-[var(--gold)]">Максимальный уровень 🎉</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="grid gap-10 lg:grid-cols-[220px_1fr]">
         <aside className="space-y-1">
           <div className="card mb-4 p-4">
             <p className="font-display text-lg">{user.name}</p>
-            <p className="text-xs text-[var(--muted)]">{user.email}</p>
+            <p className="text-xs text-[var(--muted)]">{user.phone}</p>
           </div>
-          {([['orders', t('account.myOrders')], ['profile', t('account.profile')], ['favorites', `${t('account.favorites')} (${favorites.length})`]] as const).map(
+          {([['orders', t('account.myOrders')], ['profile', t('account.profile')], ['favorites', `${t('account.favorites')} (${favorites.length})`], ['support', 'Поддержка']] as const).map(
             ([k, label]) => (
               <button
                 key={k}
                 onClick={() => setTab(k as Tab)}
                 className={`block w-full px-4 py-3 text-left text-sm uppercase tracking-wider transition-colors ${
-                  tab === k ? 'bg-[var(--gold)] text-black' : 'text-[var(--muted)] hover:text-[var(--gold)]'
+                  tab === k ? 'bg-[var(--accent)] text-white' : 'text-[var(--muted)] hover:text-[var(--accent)]'
                 }`}
               >
                 {label}
@@ -170,12 +254,8 @@ export default function Account() {
                 <input className="field" defaultValue={user.name} />
               </div>
               <div>
-                <label className="label">{t('account.email')}</label>
-                <input className="field" defaultValue={user.email} />
-              </div>
-              <div>
                 <label className="label">{t('checkout.phone')}</label>
-                <input className="field" placeholder={t('checkout.phonePh')} />
+                <input className="field" defaultValue={user.phone} />
               </div>
               <div>
                 <label className="label">{t('account.newPassword')}</label>
@@ -198,6 +278,17 @@ export default function Account() {
                 ))}
               </div>
             )
+          )}
+
+          {tab === 'support' && (
+            <div className="card max-w-xl p-6">
+              <span className="eyebrow">Поддержка</span>
+              <h2 className="mt-2 font-display text-2xl">Напишите нам</h2>
+              <p className="mt-2 text-sm text-[var(--muted)]">Что-то не так с заказом, доставкой или товаром? Опишите проблему — ответим как можно скорее.</p>
+              <textarea className="field mt-4" rows={5} placeholder="Опишите вопрос или проблему…" value={supText} onChange={(e) => setSupText(e.target.value)} />
+              {supMsg && <p className="mt-3 text-sm text-[var(--accent)]">{supMsg}</p>}
+              <button className="btn btn-gold mt-4" disabled={supBusy} onClick={submitSupport}>{supBusy ? 'Отправка…' : 'Отправить'}</button>
+            </div>
           )}
         </div>
       </div>

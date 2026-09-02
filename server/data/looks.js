@@ -407,16 +407,5 @@ const singles = [
 
 export const looks = [...bundles, ...singles];
 
-// Seed reviews per look (male customers), bilingual text.
-export const reviews = {
-  look_1: [
-    { id: 'r1', author: 'Алишер', rating: 5, text: { ru: 'Комплект супер! Сидит идеально, качество приятно удивило.', uz: 'Komplekt zo‘r! Ideal o‘tiradi, sifati yoqdi.' }, photo: img('m-rev-a', 1), date: '2024-07-01' },
-    { id: 'r2', author: 'Бекзод', rating: 4, text: { ru: 'Всё понравилось, доставка по Ташкенту быстрая.', uz: 'Hammasi yoqdi, Toshkent bo‘yicha yetkazish tez.' }, photo: null, date: '2024-07-10' },
-  ],
-  look_2: [
-    { id: 'r3', author: 'Жасур', rating: 5, text: { ru: 'Обожаю этот образ, худи просто огонь.', uz: 'Bu obrazni yaxshi ko‘raman, xudi zo‘r.' }, photo: img('m-rev-b', 1), date: '2024-09-15' },
-  ],
-  look_3: [
-    { id: 'r4', author: 'Санжар', rating: 5, text: { ru: 'Надел на встречу — выглядел на уровне. Рекомендую.', uz: 'Uchrashuvga kiydim — darajada ko‘rindim. Tavsiya qilaman.' }, photo: img('m-rev-c', 1), date: '2024-10-20' },
-  ],
-};
+// Отзывы к товарам (пусто — реальные добавят покупатели, когда сделаем функцию).
+export const reviews = {};

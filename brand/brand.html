@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JoJo.co — фирменные материалы</title>
+<link rel="stylesheet" href="fonts-embed.css">
+<style>
+  :root{--bg:#08060b;--card:#141018;--line:rgba(180,92,187,.20);--off:#f5f5f6;--muted:#9a93a3;--acc:#b45cbb}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--off);font-family:'Montserrat',sans-serif;
+    background-image:radial-gradient(120% 90% at 50% -10%, rgba(150,70,160,.16), transparent 60%)}
+  .wrap{max-width:1120px;margin:0 auto;padding:56px 24px 80px}
+  .top{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:22px}
+  .top h1{font-family:'Playfair Display',serif;font-weight:500;font-size:40px;margin:0;letter-spacing:-.01em}
+  .top h1 .co{color:var(--acc);font-size:22px}
+  .top span{color:var(--muted);font-size:14px;letter-spacing:.04em}
+  h2{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);margin:44px 0 18px;font-weight:600}
+  .hero{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center;
+    background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;padding:26px}
+  .hero img{width:100%;height:auto;border-radius:14px;display:block}
+  .hero .txt b{font-family:'Playfair Display',serif;font-weight:500;font-size:26px}
+  .hero .txt p{color:var(--muted);font-size:14px;line-height:1.6;margin:10px 0 0}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .card.wide{grid-column:1 / -1}
+  .card img{display:block;width:100%;height:auto}
+  .card .cap{padding:16px 20px 20px}
+  .card .cap b{font-weight:600;font-size:15px}
+  .card .cap p{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+  .sq{max-width:300px;margin:0 auto}
+  .pal{display:flex;flex-wrap:wrap;gap:14px}
+  .sw{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px}
+  .chip{width:26px;height:26px;border-radius:7px;border:1px solid rgba(255,255,255,.12)}
+  .files{margin-top:24px;color:var(--muted);font-size:13px;line-height:1.8}
+  .files code{color:var(--off);background:rgba(255,255,255,.06);padding:2px 7px;border-radius:6px;font-size:12px}
+</style></head>
+<body><div class="wrap">
+  <div class="top"><h1>JoJo<span class="co">.co</span></h1><span>фирменные материалы · логотип · обложка</span></div>
+
+  <h2>Основной логотип — эмблема</h2>
+  <div class="hero">
+    <img src="crest.png" alt="эмблема JoJo.co">
+    <div class="txt"><b>Печать-эмблема</b>
+      <p>Логотип в стиле модного дома: вордмарк в кольце, текст по окружности «Готовые образы · Ташкент», двойные линии и ромбы-акценты. Формат 1:1, безопасен под круглое кадрирование в Telegram и Instagram. 2000×2000.</p></div>
+  </div>
+
+  <h2>Обложка / баннер</h2>
+  <div class="grid">
+    <div class="card wide"><img src="cover2.png" alt="обложка">
+      <div class="cap"><b>Баннер 16:9 — 3200×1800</b>
+        <p>Эмблема-печать + лок-ап с тонкой рамкой. Для шапок, промо, превью канала, фона сторис. Края можно кадрировать под площадку.</p></div></div>
+  </div>
+
+  <h2>Альтернативные варианты логотипа</h2>
+  <div class="grid">
+    <div class="card"><img class="sq" src="avatar.png" alt="вордмарк">
+      <div class="cap"><b>Вордмарк</b><p>Чистая надпись JoJo.co без кольца. 2000×2000.</p></div></div>
+    <div class="card"><img class="sq" src="avatar-mono.png" alt="монограмма">
+      <div class="cap"><b>Монограмма «JJ.»</b><p>Для очень мелких иконок. 2000×2000.</p></div></div>
+  </div>
+
+  <h2>Палитра</h2>
+  <div class="pal">
+    <div class="sw"><span class="chip" style="background:#08060b"></span>#08060B · фон</div>
+    <div class="sw"><span class="chip" style="background:#f5f5f6"></span>#F5F5F6 · текст</div>
+    <div class="sw"><span class="chip" style="background:#a13ca8"></span>#A13CA8 · акцент</div>
+    <div class="sw"><span class="chip" style="background:#b45cbb"></span>#B45CBB · акцент светлый</div>
+  </div>
+
+  <div class="files">
+    <b style="color:var(--off)">Файлы в <code>Desktop\clothing\brand</code>:</b><br>
+    <code>crest.png</code> — эмблема (основной логотип) · <code>cover2.png</code> — обложка · <code>avatar.png</code> — вордмарк · <code>avatar-mono.png</code> — монограмма.<br>
+    Исходники: <code>render-crest.html</code>, <code>render-cover2.html</code> и др. Шрифт Playfair вшит в <code>fonts-embed.css</code>.
+  </div>
+</div></body></html>

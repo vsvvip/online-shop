@@ -1,0 +1,15 @@
+# JOJO — конфиг Caddy (реверс-прокси + автоматический HTTPS).
+# Домен: jojocorp.uz. Caddy сам получит и продлит SSL-сертификат Let's Encrypt.
+
+jojocorp.uz, www.jojocorp.uz {
+	encode gzip zstd
+
+	# Загруженные фото и статика отдаются с большим кэшем.
+	@assets {
+		path /assets/* /uploads/*
+	}
+	header @assets Cache-Control "public, max-age=2592000"
+
+	# Всё остальное проксируем на Node-сервер (один процесс отдаёт сайт + API + /admin).
+	reverse_proxy 127.0.0.1:4000
+}

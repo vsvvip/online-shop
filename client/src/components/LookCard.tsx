@@ -43,7 +43,7 @@ export default function LookCard({ look }: { look: Look }) {
             toggleFavorite(look.id);
           }}
           aria-label={t('header.favorites')}
-          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center border border-[var(--line)] bg-black/40 backdrop-blur transition-colors hover:border-[var(--gold)]"
+          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center border border-[var(--line)] bg-black/40 backdrop-blur transition-colors hover:border-[var(--accent)]"
           style={{ color: isFav ? 'var(--crimson)' : 'var(--off-white)' }}
         >
           <IconHeart width={17} height={17} fill={isFav ? 'currentColor' : 'none'} />
@@ -58,7 +58,7 @@ export default function LookCard({ look }: { look: Look }) {
           </span>
         </div>
         <Link to={`/look/${look.id}`}>
-          <h3 className="font-display text-xl leading-tight transition-colors group-hover:text-[var(--gold)]">
+          <h3 className="font-display text-lg uppercase leading-tight tracking-tight transition-colors group-hover:text-[var(--accent)]">
             {look.name}
           </h3>
         </Link>

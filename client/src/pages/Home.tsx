@@ -5,14 +5,7 @@ import { api } from '../api';
 import { useStore } from '../store';
 import { useT, useLang, pick } from '../i18n';
 import LookCard from '../components/LookCard';
-import Stars from '../components/Stars';
 import { IconSparkle, IconTruck, IconCheck, IconRefresh } from '../components/icons';
-
-const REVIEWS = [
-  { name: 'Алишер, 27', photo: 'https://picsum.photos/seed/m-boy-1/200/200', text: { ru: 'Заказал «Toshkent Casual» — теперь это мой любимый образ. Ничего докупать не надо, всё собрано!', uz: '«Toshkent Casual» buyurtma qildim — endi bu sevimli obrazim. Hech narsa qo‘shib olish shart emas!' } },
-  { name: 'Бекзод, 31', photo: 'https://picsum.photos/seed/m-boy-2/200/200', text: { ru: 'Удобно, что не надо думать над сочетаниями. Пришло всё вместе, качество на уровне.', uz: 'Kombinatsiyalar haqida o‘ylamaslik qulay. Hammasi birga keldi, sifati zo‘r.' } },
-  { name: 'Санжар, 24', photo: 'https://picsum.photos/seed/m-boy-3/200/200', text: { ru: 'Классический комплект спас перед важной встречей. Выглядел на уровне.', uz: 'Klassik komplekt muhim uchrashuv oldidan qutqardi. Darajada ko‘rindim.' } },
-];
 
 export default function Home() {
   const t = useT();
@@ -26,24 +19,20 @@ export default function Home() {
   return (
     <div>
       {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0">
-          <img
-            src="https://picsum.photos/seed/jojo-hero-men/1920/1080"
-            alt="JOJO"
-            className="h-full w-full object-cover opacity-40"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/70 to-transparent" />
-        </div>
-        <div className="container-x relative flex min-h-[78vh] flex-col justify-center py-24">
-          <span className="eyebrow fade-up">{t('home.heroEyebrow')}</span>
-          <h1 className="fade-up mt-4 max-w-3xl font-display text-5xl font-black leading-[1.05] md:text-7xl">
-            {t('home.heroTitleA')} <span className="italic text-[var(--gold)]">{t('home.heroTitleB')}</span>
-            <IconSparkle className="ml-2 inline text-[var(--gold)]" width={40} height={40} />
+      <section className="velvet relative overflow-hidden">
+        {/* Oversized ghost wordmark */}
+        <span className="pointer-events-none absolute -bottom-[3vw] right-[2vw] z-[1] select-none font-bebas leading-none text-white/[0.06] text-[30vw] md:text-[18vw]">
+          JOJO
+        </span>
+        <div className="container-x relative z-[2] flex min-h-[82vh] flex-col justify-center py-24">
+          <span className="eyebrow fade-up" style={{ color: '#ffffff' }}>{t('home.heroEyebrow')}</span>
+          <h1 className="fade-up mt-4 max-w-4xl font-display text-5xl font-black uppercase leading-[0.95] tracking-tight sm:text-6xl md:text-8xl">
+            {t('home.heroTitleA')} <span style={{ color: '#f2e2ff' }}>{t('home.heroTitleB')}</span>
           </h1>
-          <p className="fade-up mt-6 max-w-xl text-lg text-[var(--muted)]">{t('home.heroSubtitle')}</p>
-          <div className="fade-up mt-9 flex flex-wrap gap-4">
-            <Link to="/catalog" className="btn btn-gold">{t('home.ctaLooks')}</Link>
+          <p className="fade-up mt-6 max-w-xl text-lg text-white/75">{t('home.heroSubtitle')}</p>
+          <div className="fade-up mt-9 flex flex-wrap gap-3">
+            <Link to="/catalog" className="btn btn-gold">{pick({ ru: 'Смотреть каталог', uz: 'Katalogni ko‘rish' }, lang)}</Link>
+            <Link to="/builder" className="btn btn-accent">{pick({ ru: 'Собрать образ', uz: 'Obraz yig‘ish' }, lang)}</Link>
             <a href="#featured" className="btn btn-outline">{t('home.ctaHits')}</a>
           </div>
         </div>
@@ -67,6 +56,31 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Brand statement band */}
+      <section className="velvet-deep relative overflow-hidden">
+        <span className="pointer-events-none absolute -left-[3vw] top-1/2 z-[1] -translate-y-1/2 -rotate-6 select-none font-bebas leading-none text-white/[0.045] text-[26vw] md:text-[15vw]">
+          JOJO
+        </span>
+        <div className="container-x relative z-[2] py-24 text-center md:py-28">
+          <h2 className="mx-auto max-w-4xl font-display text-4xl font-black uppercase leading-[0.95] tracking-tight md:text-6xl">
+            {pick({ ru: 'Одевайся образами,', uz: 'Buyum emas,' }, lang)}{' '}
+            <span style={{ color: '#e9c6ff' }}>{pick({ ru: 'а не вещами', uz: 'obraz kiy' }, lang)}</span>
+          </h2>
+          <p className="mx-auto mt-5 max-w-xl text-base text-white/70">
+            {pick(
+              {
+                ru: 'Готовые луки, собранные за тебя. Просто выбери свой — остальное уже продумано.',
+                uz: 'Siz uchun yig‘ilgan tayyor looklar. O‘zingnikini tanla — qolgani o‘ylab qo‘yilgan.',
+              },
+              lang
+            )}
+          </p>
+          <Link to="/catalog" className="btn btn-gold mt-9">
+            {pick({ ru: 'Смотреть образы', uz: 'Obrazlarni ko‘rish' }, lang)}
+          </Link>
+        </div>
+      </section>
+
       {/* Why us */}
       <section className="bg-[var(--ink)] py-20">
         <div className="container-x grid gap-8 md:grid-cols-3">
@@ -76,32 +90,12 @@ export default function Home() {
             { icon: <IconCheck width={28} height={28} />, title: t('home.why3t'), text: t('home.why3d') },
           ].map((b) => (
             <div key={b.title} className="card p-8 text-center">
-              <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full border border-[var(--gold)] text-[var(--gold)]">
+              <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full border border-[var(--accent)] text-[var(--accent)]">
                 {b.icon}
               </div>
               <h3 className="font-display text-2xl">{b.title}</h3>
               <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">{b.text}</p>
             </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Reviews */}
-      <section className="container-x py-20">
-        <div className="mb-10 text-center">
-          <span className="eyebrow">{t('home.reviewsEyebrow')}</span>
-          <h2 className="mt-2 font-display text-4xl">{t('home.reviewsTitle')}</h2>
-        </div>
-        <div className="grid gap-6 md:grid-cols-3">
-          {REVIEWS.map((r) => (
-            <figure key={r.name} className="card p-7">
-              <Stars rating={5} />
-              <blockquote className="mt-4 font-display text-lg italic leading-relaxed">«{pick(r.text, lang)}»</blockquote>
-              <figcaption className="mt-5 flex items-center gap-3">
-                <img src={r.photo} alt={r.name} className="h-11 w-11 rounded-full object-cover" />
-                <span className="text-sm text-[var(--gold)]">{r.name}</span>
-              </figcaption>
-            </figure>
           ))}
         </div>
       </section>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts-embed.css">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1000px;height:1000px;overflow:hidden}
+  .stage{position:relative;width:1000px;height:1000px;
+    background:
+      radial-gradient(circle at 50% 46%, rgba(150,70,160,.20) 0%, rgba(0,0,0,0) 58%),
+      linear-gradient(160deg, #17101d 0%, #0d0912 55%, #08060b 100%);
+    font-family:'Montserrat',sans-serif;overflow:hidden}
+  .grain{position:absolute;inset:0;opacity:.045;mix-blend-mode:overlay;pointer-events:none;background-size:300px 300px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  svg{position:absolute;inset:0}
+  .arc{font-family:'Montserrat',sans-serif;font-weight:600;font-size:27px;letter-spacing:8px;
+    fill:rgba(245,245,246,.78)}
+  .word{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  .word span{font-family:'Playfair Display',serif;font-weight:500;color:#f5f5f6;font-size:150px;
+    line-height:1;letter-spacing:-.01em}
+  .word .co{font-size:72px;color:#bd63c5;position:relative;top:.5em}
+</style></head>
+<body><div class="stage">
+  <svg viewBox="0 0 1000 1000" width="1000" height="1000">
+    <defs>
+      <path id="top" d="M 115 500 A 385 385 0 0 1 885 500" fill="none"/>
+      <path id="bot" d="M 130 500 A 370 370 0 0 0 870 500" fill="none"/>
+    </defs>
+    <circle cx="500" cy="500" r="455" fill="none" stroke="#b45cbb" stroke-opacity="0.85" stroke-width="2.5"/>
+    <circle cx="500" cy="500" r="438" fill="none" stroke="#b45cbb" stroke-opacity="0.35" stroke-width="1.2"/>
+    <circle cx="500" cy="500" r="330" fill="none" stroke="#b45cbb" stroke-opacity="0.35" stroke-width="1.2"/>
+    <text class="arc"><textPath href="#top" startOffset="50%" text-anchor="middle">ГОТОВЫЕ ОБРАЗЫ</textPath></text>
+    <text class="arc"><textPath href="#bot" startOffset="50%" text-anchor="middle">ТАШКЕНТ</textPath></text>
+    <g fill="#b45cbb">
+      <rect x="86" y="491" width="18" height="18" transform="rotate(45 95 500)"/>
+      <rect x="896" y="491" width="18" height="18" transform="rotate(45 905 500)"/>
+    </g>
+  </svg>
+  <div class="word"><span>JoJo<span class="co">.co</span></span></div>
+  <div class="grain"></div>
+</div></body></html>

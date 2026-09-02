@@ -9,9 +9,12 @@
     "dev": "node --watch server.js"
   },
   "dependencies": {
+    "better-sqlite3": "^13.0.2",
     "cors": "^2.8.5",
+    "dotenv": "^17.4.2",
     "express": "^4.19.2",
     "jojo-looks": "file:..",
-    "multer": "^2.0.1"
+    "multer": "^2.0.1",
+    "sharp": "^0.33.5"
   }
 }

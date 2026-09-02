@@ -4,18 +4,21 @@ import { useT } from '../i18n';
 export default function Footer() {
   const t = useT();
   return (
-    <footer className="mt-24 border-t border-[var(--line)] bg-[var(--ink)]">
-      <div className="container-x grid gap-10 py-14 md:grid-cols-4">
+    <footer className="velvet-deep relative mt-24 overflow-hidden border-t border-[var(--line-strong)]">
+      <span className="pointer-events-none absolute -bottom-[5vw] -right-[1vw] z-[1] select-none font-bebas leading-none text-white/[0.04] text-[24vw] md:text-[13vw]">
+        JOJO
+      </span>
+      <div className="container-x relative z-[2] grid gap-10 py-14 md:grid-cols-4">
         <div>
-          <div className="mb-4">
-            <span className="font-bebas text-3xl tracking-widest text-[var(--gold)]">JOJO</span>
-            <span className="ml-1 font-display text-sm italic">{t('brand.tag')}</span>
+          <div className="mb-4 flex items-baseline">
+            <span className="font-bebas text-3xl tracking-widest text-[var(--off-white)]">JOJO</span>
+            <span className="ml-2 text-[10px] uppercase tracking-[0.3em] text-[var(--muted)]">{t('brand.tag')}</span>
           </div>
           <p className="max-w-xs text-sm leading-relaxed text-[var(--muted)]">{t('footer.tagline')}</p>
           <div className="mt-5 flex gap-3 text-xs uppercase tracking-widest text-[var(--muted)]">
-            <a href="#" className="hover:text-[var(--gold)]">Instagram</a>
-            <a href="#" className="hover:text-[var(--gold)]">Telegram</a>
-            <a href="#" className="hover:text-[var(--gold)]">TikTok</a>
+            <a href="https://www.instagram.com/jojo.corporation/" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--accent)]">Instagram</a>
+            <a href="https://t.me/JoJo_corporation" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--accent)]">Telegram</a>
+            <a href="#" className="hover:text-[var(--accent)]">TikTok</a>
           </div>
         </div>
 
@@ -27,8 +30,7 @@ export default function Footer() {
         </FooterCol>
 
         <FooterCol title={t('footer.support')}>
-          <a href="mailto:salom@jojo.uz" className="footer-link">salom@jojo.uz</a>
-          <a href="#" className="footer-link">Telegram: @jojo_uz</a>
+          <a href="https://t.me/JoJo_corporation" target="_blank" rel="noopener noreferrer" className="footer-link">Telegram: @JoJo_corporation</a>
           <a href="tel:+998712000000" className="footer-link">+998 71 200 00 00</a>
           <a href="#" className="footer-link">FAQ</a>
         </FooterCol>
@@ -45,11 +47,16 @@ export default function Footer() {
         </FooterCol>
       </div>
 
-      <div className="border-t border-[var(--line)] py-5 text-center text-xs text-[var(--muted)]">
+      <div className="relative z-[2] border-t border-[var(--line-strong)] py-5 text-center text-xs text-[var(--muted)]">
+        <div className="mb-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
+          <Link to="/legal/oferta" className="hover:text-[var(--off-white)]">Публичная оферта</Link>
+          <Link to="/legal/return" className="hover:text-[var(--off-white)]">Возврат и обмен</Link>
+          <Link to="/legal/privacy" className="hover:text-[var(--off-white)]">Конфиденциальность</Link>
+        </div>
         © 2026 JOJO · Toshkent. {t('footer.rights')}. · {t('footer.prototype')}
       </div>
 
-      <style>{`.footer-link{display:block;color:var(--muted);font-size:.875rem;margin-bottom:.6rem;transition:color .2s}.footer-link:hover{color:var(--gold)}`}</style>
+      <style>{`.footer-link{display:block;color:var(--muted);font-size:.875rem;margin-bottom:.6rem;transition:color .2s}.footer-link:hover{color:#fff}`}</style>
     </footer>
   );
 }

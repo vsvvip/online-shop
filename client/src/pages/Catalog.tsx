@@ -14,6 +14,7 @@ const COLORS = [
   { key: 'white', hex: '#eee' },
   { key: 'gray', hex: '#888' },
   { key: 'blue', hex: '#274690' },
+  { key: 'green', hex: '#3a6b4f' },
   { key: 'beige', hex: '#c8b18a' },
   { key: 'brown', hex: '#5a3a24' },
 ];
@@ -24,7 +25,10 @@ export default function Catalog() {
   const [params, setParams] = useSearchParams();
   const [looks, setLooks] = useState<Look[]>([]);
   const [loading, setLoading] = useState(true);
-  const [maxPrice, setMaxPrice] = useState(Number(params.get('maxPrice')) || 1300000);
+  const [priceRange, setPriceRange] = useState<{ min: number; max: number }>({ min: 0, max: 0 });
+  const [priceFrom, setPriceFrom] = useState(params.get('minPrice') || '');
+  const [priceTo, setPriceTo] = useState(params.get('maxPrice') || '');
+  const [showFilters, setShowFilters] = useState(false);
 
   const getMulti = (key: string) => params.getAll(key).flatMap((v) => v.split(',')).filter(Boolean);
 
@@ -51,7 +55,9 @@ export default function Catalog() {
       season: getMulti('season'),
       size: getMulti('size'),
       color: getMulti('color'),
+      minPrice: Number(params.get('minPrice')) || undefined,
       maxPrice: Number(params.get('maxPrice')) || undefined,
+      inStock: params.get('inStock') === '1',
       sort: params.get('sort') || 'popular',
       q: params.get('q') || undefined,
     }),
@@ -69,14 +75,30 @@ export default function Catalog() {
     setLoading(true);
     api
       .getLooks(filters)
-      .then((r) => setLooks(r.looks))
+      .then((r) => {
+        setLooks(r.looks);
+        if (r.priceRange && r.priceRange.max > 0) setPriceRange(r.priceRange);
+      })
       .catch(() => setLooks([]))
       .finally(() => setLoading(false));
   }, [params]);
 
+  // Keep the price inputs in sync with the URL (e.g. after «сбросить»).
+  useEffect(() => {
+    setPriceFrom(params.get('minPrice') || '');
+    setPriceTo(params.get('maxPrice') || '');
+  }, [params]);
+
+  // Write a cleaned price bound to the URL (empty / out-of-range → removed).
+  const commitPrice = (key: 'minPrice' | 'maxPrice', raw: string) => {
+    const n = parseInt(raw.replace(/\D/g, ''), 10);
+    setSingle(key, Number.isFinite(n) && n > 0 ? String(n) : '');
+  };
+
   const activeCount =
     filters.category.length + filters.season.length + filters.size.length + filters.color.length +
-    (params.get('maxPrice') ? 1 : 0) + (filters.q ? 1 : 0);
+    (params.get('minPrice') ? 1 : 0) + (params.get('maxPrice') ? 1 : 0) +
+    (filters.inStock ? 1 : 0) + (filters.q ? 1 : 0);
 
   const query = params.get('q');
   const sortLabel: Record<string, string> = {
@@ -99,8 +121,8 @@ export default function Catalog() {
               onClick={() => setSingle('kind', tab.key)}
               className={`border px-4 py-2 text-xs uppercase tracking-widest transition-colors ${
                 kind === tab.key
-                  ? 'border-[var(--gold)] bg-[var(--gold)] text-black'
-                  : 'border-[var(--line)] text-[var(--muted)] hover:border-[var(--gold)] hover:text-[var(--gold)]'
+                  ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                  : 'border-[var(--line)] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
               }`}
             >
               {tab.label}
@@ -109,13 +131,20 @@ export default function Catalog() {
         </div>
       </div>
 
+      <button
+        className="btn btn-outline mb-4 w-full lg:hidden"
+        onClick={() => setShowFilters((v) => !v)}
+      >
+        {t('catalog.filters')}{activeCount > 0 ? ` (${activeCount})` : ''}
+      </button>
+
       <div className="grid gap-10 lg:grid-cols-[260px_1fr]">
         {/* Filters */}
-        <aside className="space-y-8">
+        <aside className={`${showFilters ? 'block' : 'hidden'} space-y-8 lg:block`}>
           <div className="flex items-center justify-between">
             <h2 className="text-sm uppercase tracking-widest text-[var(--off-white)]">{t('catalog.filters')}</h2>
             {activeCount > 0 && (
-              <button className="flex items-center gap-1 text-xs text-[var(--muted)] hover:text-[var(--gold)]" onClick={() => setParams({})}>
+              <button className="flex items-center gap-1 text-xs text-[var(--muted)] hover:text-[var(--accent)]" onClick={() => setParams({})}>
                 <IconClose width={13} height={13} /> {t('catalog.reset')}
               </button>
             )}
@@ -155,26 +184,44 @@ export default function Catalog() {
                 className="flex h-8 w-8 items-center justify-center rounded-full border-2 transition-transform hover:scale-110"
                 style={{
                   background: c.hex,
-                  borderColor: filters.color.includes(c.key) ? 'var(--gold)' : 'transparent',
+                  borderColor: filters.color.includes(c.key) ? 'var(--accent)' : 'transparent',
                 }}
               />
             ))}
           </FilterGroup>
 
           <div>
-            <h3 className="label">{t('catalog.priceUpTo')} {new Intl.NumberFormat('ru-RU').format(maxPrice)}</h3>
-            <input
-              type="range"
-              min={400000}
-              max={1300000}
-              step={10000}
-              value={maxPrice}
-              onChange={(e) => setMaxPrice(Number(e.target.value))}
-              onMouseUp={() => setSingle('maxPrice', maxPrice === 1300000 ? '' : String(maxPrice))}
-              onTouchEnd={() => setSingle('maxPrice', maxPrice === 1300000 ? '' : String(maxPrice))}
-              className="w-full accent-[var(--gold)]"
-            />
+            <h3 className="label">{t('catalog.price')}</h3>
+            <div className="flex items-center gap-2">
+              <input
+                type="number"
+                inputMode="numeric"
+                className="field"
+                placeholder={priceRange.max ? `${t('catalog.priceFrom')} ${new Intl.NumberFormat('ru-RU').format(priceRange.min)}` : t('catalog.priceFrom')}
+                value={priceFrom}
+                onChange={(e) => setPriceFrom(e.target.value)}
+                onBlur={(e) => commitPrice('minPrice', e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && commitPrice('minPrice', (e.target as HTMLInputElement).value)}
+              />
+              <span className="text-[var(--muted)]">—</span>
+              <input
+                type="number"
+                inputMode="numeric"
+                className="field"
+                placeholder={priceRange.max ? `${t('catalog.priceTo')} ${new Intl.NumberFormat('ru-RU').format(priceRange.max)}` : t('catalog.priceTo')}
+                value={priceTo}
+                onChange={(e) => setPriceTo(e.target.value)}
+                onBlur={(e) => commitPrice('maxPrice', e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && commitPrice('maxPrice', (e.target as HTMLInputElement).value)}
+              />
+            </div>
           </div>
+
+          <FilterGroup title={t('catalog.availability')}>
+            <Chip active={filters.inStock} onClick={() => setSingle('inStock', filters.inStock ? '' : '1')}>
+              {t('catalog.inStock')}
+            </Chip>
+          </FilterGroup>
         </aside>
 
         {/* Results */}
@@ -227,8 +274,8 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
       onClick={onClick}
       className={`border px-3 py-1.5 text-xs uppercase tracking-wider transition-colors ${
         active
-          ? 'border-[var(--gold)] bg-[var(--gold)] text-black'
-          : 'border-[var(--line)] text-[var(--muted)] hover:border-[var(--gold)] hover:text-[var(--gold)]'
+          ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+          : 'border-[var(--line)] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
       }`}
     >
       {children}

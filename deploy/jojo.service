@@ -1,0 +1,26 @@
+# systemd-юнит: держит Node-сервер запущенным и перезапускает при падении/перезагрузке.
+# Установка:
+#   sudo cp deploy/jojo.service /etc/systemd/system/jojo.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now jojo
+# Логи:   journalctl -u jojo -f
+# Рестарт: sudo systemctl restart jojo
+
+[Unit]
+Description=JOJO shop (Node + Express + SQLite)
+After=network.target
+
+[Service]
+Type=simple
+# Пользователь, под которым лежит код (замени, если не root).
+User=root
+# Путь к папке server на сервере (замени под свой).
+WorkingDirectory=/opt/jojo/server
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=3
+Environment=NODE_ENV=production
+# Переменные берутся из server/.env (его читает dotenv). Отдельно тут дублировать не нужно.
+
+[Install]
+WantedBy=multi-user.target

@@ -1,15 +1,28 @@
 @import 'tailwindcss';
 
+/*
+  JOJO — bold sport/street theme.
+  Monochrome (black + clean white) with ONE electric accent (volt).
+  To recolour the whole site, change --accent below — that's the only knob.
+*/
 :root {
-  --black: #0a0a0a;
-  --ink: #141414;
-  --gold: #c9a84c;
-  --gold-light: #f0d080;
-  --off-white: #f5f0e8;
-  --crimson: #8b0000;
-  --muted: #8a8378;
-  --card: #151311;
-  --line: rgba(201, 168, 76, 0.18);
+  --black: #0a0a0b;
+  --ink: #141416;
+  --card: #161719;
+  --off-white: #f5f5f6;
+  --white: #ffffff;
+  --muted: #8c8c93;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.2);
+
+  --accent: #a13ca8; /* matte orchid violet — the single energy colour */
+  --accent-ink: #ffffff; /* text placed on top of the accent */
+
+  /* Legacy names kept so existing components keep working.
+     "gold" now simply means "primary emphasis" = clean white. */
+  --gold: #f5f5f6;
+  --gold-light: #ffffff;
+  --crimson: #ff3b30;
 }
 
 * {
@@ -29,15 +42,19 @@ body {
   overflow-x: hidden;
 }
 
+/* Display headings — modern heavy grotesk (no more serif). */
 .font-display {
-  font-family: 'Playfair Display', serif;
+  font-family: 'Bricolage Grotesque', 'Montserrat', sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
+/* Big impact / logo — tall condensed sans. */
 .font-bebas {
   font-family: 'Bebas Neue', sans-serif;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
 }
 
-/* --- Reusable luxury components --- */
+/* --- Layout --- */
 .container-x {
   width: 100%;
   max-width: 1280px;
@@ -46,50 +63,60 @@ body {
   padding-right: 1.25rem;
 }
 
+/* --- Buttons --- */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  font-size: 0.8rem;
-  padding: 0.9rem 1.6rem;
+  font-size: 0.78rem;
+  padding: 0.95rem 1.7rem;
   border: 1px solid transparent;
   cursor: pointer;
-  transition: all 0.25s ease;
-  min-height: 44px;
+  transition: all 0.2s ease;
+  min-height: 46px;
 }
 .btn:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
+/* Primary — solid white on black (Nike-style). */
 .btn-gold {
-  background: var(--gold);
+  background: var(--off-white);
   color: var(--black);
 }
 .btn-gold:hover {
-  background: var(--gold-light);
-  box-shadow: 0 8px 30px rgba(201, 168, 76, 0.35);
+  background: var(--white);
+  transform: translateY(-1px);
+}
+/* Loud CTA — electric accent. */
+.btn-accent {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.btn-accent:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
 }
 .btn-outline {
   background: transparent;
   color: var(--off-white);
-  border-color: var(--line);
+  border-color: var(--line-strong);
 }
 .btn-outline:hover {
-  border-color: var(--gold);
-  color: var(--gold);
+  border-color: var(--off-white);
 }
 .btn-ghost {
   background: transparent;
   color: var(--muted);
 }
 .btn-ghost:hover {
-  color: var(--gold);
+  color: var(--off-white);
 }
 .btn:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
@@ -98,50 +125,73 @@ body {
   border: 1px solid var(--line);
 }
 
+/* --- Signature velvet brand surface (hero, brand band, footer) --- */
+.velvet {
+  position: relative;
+  background: radial-gradient(120% 120% at 28% 22%, #b45cbb 0%, #8c2f95 46%, #571c60 100%);
+}
+.velvet-deep {
+  position: relative;
+  background: radial-gradient(120% 120% at 50% 0%, #4a1a54 0%, #331239 55%, #1c0a22 100%);
+}
+.velvet::before,
+.velvet-deep::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.55;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
 .field {
   width: 100%;
-  background: #0f0e0c;
+  background: #0f0f10;
   border: 1px solid var(--line);
   color: var(--off-white);
   padding: 0.8rem 1rem;
   font-size: 0.95rem;
-  min-height: 44px;
+  min-height: 46px;
   transition: border-color 0.2s ease;
 }
 .field:focus {
   outline: none;
-  border-color: var(--gold);
+  border-color: var(--accent);
 }
 .field::placeholder {
-  color: #5c574d;
+  color: #5c5c62;
 }
 
 .label {
   font-size: 0.72rem;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   color: var(--muted);
   margin-bottom: 0.4rem;
   display: block;
 }
 
+/* Small section kicker — the one place the accent shows up systematically. */
 .eyebrow {
-  font-size: 0.72rem;
-  letter-spacing: 0.35em;
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--accent);
+  font-weight: 700;
 }
 
 .hover-zoom img {
   transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .hover-zoom:hover img {
-  transform: scale(1.06);
+  transform: scale(1.05);
 }
 
 .divider-gold {
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  background: linear-gradient(90deg, transparent, var(--line-strong), transparent);
 }
 
 /* Scrollbar */
@@ -152,10 +202,10 @@ body {
   background: var(--black);
 }
 ::-webkit-scrollbar-thumb {
-  background: #2a271f;
+  background: #2a2a2e;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--gold);
+  background: var(--accent);
 }
 
 @keyframes fadeUp {
@@ -184,4 +234,37 @@ body {
 }
 .toast-in {
   animation: toastIn 0.3s ease both;
+}
+
+/* --- "Смотри в образах" 3D carousel --- */
+@keyframes look3dNext {
+  from { opacity: 0; transform: perspective(1100px) rotateY(38deg) translateX(70px) scale(0.9); }
+  to { opacity: 1; transform: perspective(1100px) rotateY(0) translateX(0) scale(1); }
+}
+@keyframes look3dPrev {
+  from { opacity: 0; transform: perspective(1100px) rotateY(-38deg) translateX(-70px) scale(0.9); }
+  to { opacity: 1; transform: perspective(1100px) rotateY(0) translateX(0) scale(1); }
+}
+.look3d-next { animation: look3dNext 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.look3d-prev { animation: look3dPrev 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-strong);
+  background: rgba(10, 10, 11, 0.55);
+  backdrop-filter: blur(6px);
+  color: var(--off-white);
+  cursor: pointer;
+  transition: 0.2s;
+}
+.carousel-arrow:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }

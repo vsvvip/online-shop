@@ -21,9 +21,9 @@ interface State {
   setOutfitSlot: (slot: string, lookId: string | null) => void;
   clearOutfit: () => void;
 
-  addToCart: (look: Look, size: string, quantity?: number) => void;
-  removeFromCart: (lookId: string, size: string) => void;
-  setQuantity: (lookId: string, size: string, quantity: number) => void;
+  addToCart: (look: Look, size: string, quantity?: number, color?: string) => void;
+  removeFromCart: (lookId: string, size: string, color?: string) => void;
+  setQuantity: (lookId: string, size: string, quantity: number, color?: string) => void;
   clearCart: () => void;
   cartCount: () => number;
 
@@ -57,9 +57,9 @@ export const useStore = create<State>()(
       },
       clearOutfit: () => set({ outfit: {} }),
 
-      addToCart: (look, size, quantity = 1) => {
+      addToCart: (look, size, quantity = 1, color) => {
         const cart = [...get().cart];
-        const existing = cart.find((c) => c.lookId === look.id && c.size === size);
+        const existing = cart.find((c) => c.lookId === look.id && c.size === size && c.color === color);
         if (existing) {
           existing.quantity += quantity;
         } else {
@@ -68,26 +68,28 @@ export const useStore = create<State>()(
             name: look.name,
             image: look.images[0],
             size,
+            color,
             price: look.price,
             quantity,
           });
         }
         set({ cart });
+        const label = [size, color].filter(Boolean).join(', ');
         const msg =
           get().lang === 'uz'
-            ? `«${look.name}» (${size}) savatga qo‘shildi`
-            : `«${look.name}» (${size}) добавлен в корзину`;
+            ? `«${look.name}» (${label}) savatga qo‘shildi`
+            : `«${look.name}» (${label}) добавлен в корзину`;
         get().pushToast(msg);
       },
 
-      removeFromCart: (lookId, size) =>
-        set({ cart: get().cart.filter((c) => !(c.lookId === lookId && c.size === size)) }),
+      removeFromCart: (lookId, size, color) =>
+        set({ cart: get().cart.filter((c) => !(c.lookId === lookId && c.size === size && c.color === color)) }),
 
-      setQuantity: (lookId, size, quantity) =>
+      setQuantity: (lookId, size, quantity, color) =>
         set({
           cart: get()
             .cart.map((c) =>
-              c.lookId === lookId && c.size === size ? { ...c, quantity: Math.max(1, quantity) } : c
+              c.lookId === lookId && c.size === size && c.color === color ? { ...c, quantity: Math.max(1, quantity) } : c
             ),
         }),
 
@@ -97,11 +99,14 @@ export const useStore = create<State>()(
 
       toggleFavorite: (lookId) => {
         const favorites = get().favorites;
-        set({
-          favorites: favorites.includes(lookId)
-            ? favorites.filter((id) => id !== lookId)
-            : [...favorites, lookId],
-        });
+        const has = favorites.includes(lookId);
+        set({ favorites: has ? favorites.filter((id) => id !== lookId) : [...favorites, lookId] });
+        const uz = get().lang === 'uz';
+        get().pushToast(
+          has
+            ? uz ? 'Sevimlilardan olib tashlandi' : 'Убрано из избранного'
+            : uz ? 'Sevimlilarga qo‘shildi' : 'Добавлено в избранное'
+        );
       },
       isFavorite: (lookId) => get().favorites.includes(lookId),
 

@@ -3,10 +3,9 @@ import { Link } from 'react-router-dom';
 import type { Look } from '../types';
 import { api } from '../api';
 import { useStore } from '../store';
-import { useT, useMoney } from '../i18n';
+import { useT, useMoney, type TFunc } from '../i18n';
 import { IconClose, IconPlus, IconBag, IconSparkle, IconCheck } from '../components/icons';
 
-// Visual order of slots on the board (head at top → accessory at bottom).
 const SLOT_ORDER = ['head', 'outer', 'top', 'bottom', 'shoes', 'accessory'];
 const NEUTRALS = ['black', 'white', 'gray'];
 
@@ -26,26 +25,22 @@ export default function Builder() {
   }, []);
 
   const byId = useMemo(() => Object.fromEntries(items.map((i) => [i.id, i])), [items]);
+  const worn = (slot: string): Look | undefined => (outfit[slot] ? byId[outfit[slot]] : undefined);
   const selected = useMemo(
-    () => SLOT_ORDER.map((slot) => ({ slot, item: outfit[slot] ? byId[outfit[slot]] : undefined })),
+    () => SLOT_ORDER.map((slot) => ({ slot, item: worn(slot) })),
     [outfit, byId]
   );
 
   const chosen = selected.map((s) => s.item).filter(Boolean) as Look[];
   const total = chosen.reduce((sum, i) => sum + i.price, 0);
-
   const visibleItems = slotFilter ? items.filter((i) => i.slot === slotFilter) : items;
-
   const tips = useMemo(() => buildTips(selected, t), [selected, t]);
 
   const pick = (item: Look) => {
     if (!item.slot) return;
     setOutfitSlot(item.slot, outfit[item.slot] === item.id ? null : item.id);
   };
-
-  const addAll = () => {
-    chosen.forEach((i) => addToCart(i, i.sizes[0]));
-  };
+  const addAll = () => chosen.forEach((i) => addToCart(i, i.sizes[0]));
 
   return (
     <div className="container-x py-12">
@@ -55,43 +50,38 @@ export default function Builder() {
         <p className="mt-3 max-w-2xl text-sm text-[var(--muted)]">{t('builder.subtitle')}</p>
       </div>
 
-      <div className="grid gap-10 lg:grid-cols-[360px_1fr]">
-        {/* Board */}
+      <div className="grid gap-10 lg:grid-cols-[340px_1fr]">
+        {/* Mannequin preview */}
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="card p-4">
-            <div className="space-y-3">
-              {selected.map(({ slot, item }) => (
-                <SlotRow
-                  key={slot}
-                  item={item}
-                  label={t(`slot.${slot}`)}
-                  emptyLabel={t('builder.empty')}
-                  money={money}
-                  onRemove={() => setOutfitSlot(slot, null)}
-                  removeLabel={t('builder.remove')}
-                />
-              ))}
+          <div className="card overflow-hidden">
+            <div className="border-b border-[var(--line)] px-4 py-3 text-center text-xs uppercase tracking-widest text-[var(--gold)]">
+              {t('builder.preview')}
             </div>
 
-            <div className="mt-5 flex items-center justify-between border-t border-[var(--line)] pt-4">
-              <span className="text-xs uppercase tracking-widest text-[var(--muted)]">
-                {chosen.length} {t('builder.itemsCount')}
-              </span>
-              {chosen.length > 0 && (
-                <button className="flex items-center gap-1 text-xs text-[var(--muted)] hover:text-[var(--crimson)]" onClick={clearOutfit}>
-                  <IconClose width={13} height={13} /> {t('builder.clear')}
-                </button>
-              )}
+            <div className="bg-gradient-to-b from-[#17150f] to-[#0d0c0a] p-3">
+              <LookBoard selected={selected} onRemove={(slot) => setOutfitSlot(slot, null)} t={t} money={money} />
             </div>
 
-            <div className="mt-4 flex items-baseline justify-between">
-              <span className="text-sm uppercase tracking-widest">{t('builder.total')}</span>
-              <span className="font-display text-2xl text-[var(--gold)]">{money(total)}</span>
+            {/* totals + actions */}
+            <div className="border-t border-[var(--line)] p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-xs uppercase tracking-widest text-[var(--muted)]">
+                  {chosen.length} {t('builder.itemsCount')}
+                </span>
+                {chosen.length > 0 && (
+                  <button className="flex items-center gap-1 text-xs text-[var(--muted)] hover:text-[var(--crimson)]" onClick={clearOutfit}>
+                    <IconClose width={13} height={13} /> {t('builder.clear')}
+                  </button>
+                )}
+              </div>
+              <div className="flex items-baseline justify-between">
+                <span className="text-sm uppercase tracking-widest">{t('builder.total')}</span>
+                <span className="font-display text-2xl text-[var(--gold)]">{money(total)}</span>
+              </div>
+              <button className="btn btn-gold mt-4 w-full" disabled={chosen.length === 0} onClick={addAll}>
+                <IconBag width={18} height={18} /> {t('builder.addAll')}
+              </button>
             </div>
-
-            <button className="btn btn-gold mt-4 w-full" disabled={chosen.length === 0} onClick={addAll}>
-              <IconBag width={18} height={18} /> {t('builder.addAll')}
-            </button>
           </div>
 
           {/* Tips */}
@@ -128,7 +118,7 @@ export default function Builder() {
                   key={item.id}
                   onClick={() => pick(item)}
                   className={`card group relative overflow-hidden text-left transition-transform hover:-translate-y-1 ${
-                    isOn ? 'ring-2 ring-[var(--gold)]' : ''
+                    isOn ? 'ring-2 ring-[var(--accent)]' : ''
                   }`}
                 >
                   <div className="aspect-[4/5] overflow-hidden bg-[#0f0e0c]">
@@ -166,37 +156,65 @@ export default function Builder() {
   );
 }
 
-function SlotRow({
-  item, label, emptyLabel, money, onRemove, removeLabel,
+// Display priority for the board (head-to-toe editorial order).
+const BOARD_ORDER = ['outer', 'top', 'bottom', 'shoes', 'head', 'accessory'];
+
+/**
+ * "Shop the Look" board: the chosen items shown as clean editorial cards
+ * (full photos, labels, prices) — the first item is a hero, the rest a 2-col grid.
+ */
+function LookBoard({
+  selected, onRemove, t, money,
 }: {
-  item?: Look; label: string; emptyLabel: string;
-  money: (n: number) => string; onRemove: () => void; removeLabel: string;
+  selected: { slot: string; item?: Look }[];
+  onRemove: (s: string) => void;
+  t: TFunc;
+  money: (n: number) => string;
 }) {
+  const map = Object.fromEntries(selected.map((s) => [s.slot, s.item]));
+  const chosen = BOARD_ORDER.map((slot) => ({ slot, item: map[slot] })).filter((x) => x.item) as {
+    slot: string; item: Look;
+  }[];
+
+  if (chosen.length === 0) {
+    return (
+      <div className="flex min-h-[280px] flex-col items-center justify-center border border-dashed border-[var(--line)] p-8 text-center">
+        <IconSparkle className="mb-3 text-[var(--gold)]" width={28} height={28} />
+        <p className="text-sm text-[var(--muted)]">{t('builder.emptyBoard')}</p>
+      </div>
+    );
+  }
+
+  const [hero, ...rest] = chosen;
+
+  const Card = ({ slot, item, hero: isHero }: { slot: string; item: Look; hero?: boolean }) => (
+    <div className={`group relative overflow-hidden border border-[var(--line)] ${isHero ? 'col-span-2' : ''}`}>
+      <div className={isHero ? 'aspect-[4/3]' : 'aspect-[3/4]'}>
+        <img src={item.images[0]} alt={item.name} className="h-full w-full object-cover" />
+      </div>
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent px-3 pb-2.5 pt-8">
+        <p className="text-[9px] uppercase tracking-widest text-[var(--gold)]">{t(`slot.${slot}`)}</p>
+        <div className="flex items-end justify-between gap-2">
+          <p className="min-w-0 truncate text-sm">{item.name}</p>
+          <span className="shrink-0 text-xs text-[var(--gold)]">{money(item.price)}</span>
+        </div>
+      </div>
+      <button
+        onClick={() => onRemove(slot)}
+        aria-label={t('builder.remove')}
+        className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-opacity hover:bg-[var(--crimson)] group-hover:opacity-100"
+      >
+        <IconClose width={14} height={14} />
+      </button>
+    </div>
+  );
+
   return (
-    <div className="flex items-center gap-3">
-      <div className="flex h-20 w-16 shrink-0 items-center justify-center overflow-hidden border border-[var(--line)] bg-[#0f0e0c]">
-        {item ? (
-          <img src={item.images[0]} alt={item.name} className="h-full w-full object-cover" />
-        ) : (
-          <span className="px-1 text-center text-[9px] uppercase tracking-wider text-[var(--muted)]">{label}</span>
-        )}
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="text-[10px] uppercase tracking-widest text-[var(--muted)]">{label}</p>
-        {item ? (
-          <>
-            <p className="truncate text-sm">{item.name}</p>
-            <p className="text-sm text-[var(--gold)]">{money(item.price)}</p>
-          </>
-        ) : (
-          <p className="text-sm text-[var(--muted)]/60">{emptyLabel}</p>
-        )}
-      </div>
-      {item && (
-        <button className="text-[var(--muted)] hover:text-[var(--crimson)]" onClick={onRemove} aria-label={removeLabel}>
-          <IconClose width={16} height={16} />
-        </button>
-      )}
+    <div className="grid grid-cols-2 gap-2.5">
+      <Card slot={hero.slot} item={hero.item} hero />
+      {rest.map(({ slot, item }) => (
+        <Card key={slot} slot={slot} item={item} />
+      ))}
     </div>
   );
 }
@@ -207,8 +225,8 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
       onClick={onClick}
       className={`border px-3 py-1.5 text-xs uppercase tracking-wider transition-colors ${
         active
-          ? 'border-[var(--gold)] bg-[var(--gold)] text-black'
-          : 'border-[var(--line)] text-[var(--muted)] hover:border-[var(--gold)] hover:text-[var(--gold)]'
+          ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+          : 'border-[var(--line)] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
       }`}
     >
       {children}
@@ -217,7 +235,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
 }
 
 // Rule-based styling hints based on the current selection.
-function buildTips(selected: { slot: string; item?: Look }[], t: (k: string) => string): string[] {
+function buildTips(selected: { slot: string; item?: Look }[], t: TFunc): string[] {
   const map: Record<string, Look | undefined> = {};
   selected.forEach((s) => (map[s.slot] = s.item));
   const tips: string[] = [t('builder.tipBase')];

@@ -17,12 +17,12 @@ export default function Header() {
     { to: '/', label: t('nav.home') },
     { to: '/catalog', label: t('nav.catalog') },
     { to: '/builder', label: t('nav.builder') },
-    { to: '/catalog?category=classic', label: t('nav.about') },
+    { to: '/about', label: t('nav.about') },
   ];
 
   const submitSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (search.trim().length >= 3) {
+    if (search.trim().length >= 2) {
       navigate(`/catalog?q=${encodeURIComponent(search.trim())}`);
       setMenuOpen(false);
     }
@@ -31,14 +31,15 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[rgba(10,10,10,0.85)] backdrop-blur-md">
       <div className="container-x flex items-center justify-between gap-4 py-4">
-        <Link to="/" className="shrink-0">
-          <span className="font-bebas text-3xl leading-none tracking-widest text-[var(--gold)]">JOJO</span>
-          <span className="ml-1 font-display text-sm italic text-[var(--off-white)]">{t('brand.tag')}</span>
+        <Link to="/" className="flex shrink-0 items-baseline">
+          <span className="text-[2rem] leading-none tracking-tight text-[var(--off-white)]" style={{ fontFamily: "'Playfair Display', serif", fontWeight: 500 }}>JoJo</span>
+          <span className="text-[1rem] leading-none tracking-tight text-[var(--accent)]" style={{ fontFamily: "'Playfair Display', serif", fontWeight: 500 }}>.co</span>
         </Link>
 
         <form onSubmit={submitSearch} className="relative hidden flex-1 max-w-md md:block">
           <input
-            className="field pl-10"
+            className="field"
+            style={{ paddingLeft: '2.75rem' }}
             placeholder={t('header.search')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -52,8 +53,8 @@ export default function Header() {
               key={n.label}
               to={n.to}
               className={({ isActive }) =>
-                `text-xs uppercase tracking-widest transition-colors hover:text-[var(--gold)] ${
-                  isActive ? 'text-[var(--gold)]' : 'text-[var(--off-white)]'
+                `text-xs font-semibold uppercase tracking-widest transition-colors hover:text-[var(--accent)] ${
+                  isActive ? 'text-[var(--accent)]' : 'text-[var(--muted)]'
                 }`
               }
             >
@@ -64,14 +65,14 @@ export default function Header() {
 
         <div className="flex items-center gap-4">
           <LangToggle lang={lang} setLang={setLang} />
-          <Link to="/account" className="text-[var(--off-white)] transition-colors hover:text-[var(--gold)]" aria-label={t('header.profile')}>
+          <Link to="/account" className="text-[var(--off-white)] transition-colors hover:text-[var(--accent)]" aria-label={t('header.profile')}>
             <IconUser />
           </Link>
-          <Link to="/account" className="relative text-[var(--off-white)] transition-colors hover:text-[var(--gold)]" aria-label={t('header.favorites')}>
+          <Link to="/account?tab=favorites" className="relative text-[var(--off-white)] transition-colors hover:text-[var(--accent)]" aria-label={t('header.favorites')}>
             <IconHeart />
             {favCount > 0 && <Badge n={favCount} />}
           </Link>
-          <Link to="/cart" className="relative text-[var(--off-white)] transition-colors hover:text-[var(--gold)]" aria-label={t('header.cart')}>
+          <Link to="/cart" className="relative text-[var(--off-white)] transition-colors hover:text-[var(--accent)]" aria-label={t('header.cart')}>
             <IconBag />
             {cartCount > 0 && <Badge n={cartCount} />}
           </Link>
@@ -85,7 +86,8 @@ export default function Header() {
         <div className="border-t border-[var(--line)] bg-[var(--black)] px-5 py-5 lg:hidden">
           <form onSubmit={submitSearch} className="relative mb-4 md:hidden">
             <input
-              className="field pl-10"
+              className="field"
+              style={{ paddingLeft: '2.75rem' }}
               placeholder={t('header.search')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -118,7 +120,7 @@ function LangToggle({ lang, setLang }: { lang: 'ru' | 'uz'; setLang: (l: 'ru' | 
           key={l}
           onClick={() => setLang(l)}
           className={`px-2 py-1 uppercase transition-colors ${
-            lang === l ? 'bg-[var(--gold)] text-black' : 'text-[var(--muted)] hover:text-[var(--gold)]'
+            lang === l ? 'bg-[var(--accent)] text-white' : 'text-[var(--muted)] hover:text-[var(--accent)]'
           }`}
         >
           {l}

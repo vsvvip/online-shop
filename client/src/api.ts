@@ -24,10 +24,11 @@ export interface CatalogFilters {
   maxPrice?: number;
   sort?: string;
   q?: string;
+  inStock?: boolean;
 }
 
 export const api = {
-  getLooks(filters: CatalogFilters = {}): Promise<{ count: number; looks: Look[] }> {
+  getLooks(filters: CatalogFilters = {}): Promise<{ count: number; looks: Look[]; priceRange: { min: number; max: number } }> {
     const p = new URLSearchParams();
     if (filters.kind) p.set('kind', filters.kind);
     if (filters.category?.length) p.set('category', filters.category.join(','));
@@ -38,6 +39,7 @@ export const api = {
     if (filters.maxPrice != null) p.set('maxPrice', String(filters.maxPrice));
     if (filters.sort) p.set('sort', filters.sort);
     if (filters.q) p.set('q', filters.q);
+    if (filters.inStock) p.set('inStock', '1');
     return req(`/looks?${p.toString()}`);
   },
   getFeatured(): Promise<{ looks: Look[] }> {
@@ -46,11 +48,31 @@ export const api = {
   getLook(id: string): Promise<{ look: Look; reviews: Review[] }> {
     return req(`/looks/${id}`);
   },
-  cartSummary(items: CartItem[], shippingMethod?: string, promoCode?: string | null): Promise<CartSummary> {
+  cartSummary(
+    items: CartItem[],
+    shippingMethod?: string,
+    opts?: { code?: string | null; userPhone?: string | null }
+  ): Promise<CartSummary> {
     return req('/cart/summary', {
       method: 'POST',
-      body: JSON.stringify({ items, shippingMethod, promoCode }),
+      body: JSON.stringify({ items, shippingMethod, ...opts }),
     });
+  },
+  validateReferral(code: string): Promise<{ valid: boolean; code: string; blogger: string; discountPercent: number }> {
+    return req(`/referral/${encodeURIComponent(code)}`);
+  },
+  getLoyalty(phone: string): Promise<{
+    level: number; percent: number; count: number; baseLevel: number;
+    ordersToNext: number; nextPercent: number | null; daysInactive: number;
+  }> {
+    return req(`/loyalty?phone=${encodeURIComponent(phone)}`);
+  },
+  partnerLogin(login: string, password: string): Promise<{
+    code: string; blogger: string; discountPercent: number; commissionPercent: number;
+    stats: { uses: number; salesTotal: number; commissionTotal: number; commissionConfirmed: number };
+    orders: { id: string; createdAt: string; total: number; status: string; paymentStatus: string; commission: number }[];
+  }> {
+    return req('/partner/login', { method: 'POST', body: JSON.stringify({ login, password }) });
   },
   validatePromo(code: string): Promise<{ valid: boolean; code: string; label: string }> {
     return req('/promo/validate', { method: 'POST', body: JSON.stringify({ code }) });
@@ -58,28 +80,32 @@ export const api = {
   createOrder(payload: {
     items: CartItem[];
     customer: { name: string; email: string; phone: string };
-    shipping: { method: string; city: string; address: string };
-    promoCode?: string | null;
-    userEmail?: string | null;
+    shipping: { method: string; city: string; address: string; geo?: { lat: number; lng: number } | null };
+    paymentMethod?: string;
+    code?: string | null;
+    userPhone?: string | null;
   }): Promise<{ order: Order }> {
     return req('/orders', { method: 'POST', body: JSON.stringify(payload) });
   },
-  createPayment(orderId: string): Promise<{ paymentId: string; confirmationUrl: string }> {
-    return req('/payment/create', { method: 'POST', body: JSON.stringify({ orderId }) });
+  getCard(): Promise<{ number: string; holder: string; bank: string }> {
+    return req('/payment/card');
   },
-  confirmPayment(orderId: string): Promise<{ order: Order }> {
-    return req('/payment/confirm', { method: 'POST', body: JSON.stringify({ orderId }) });
+  support(payload: { name: string; phone: string; text: string }): Promise<{ ok: boolean }> {
+    return req('/support', { method: 'POST', body: JSON.stringify(payload) });
+  },
+  notifyRestock(payload: { lookId: string; size: string; color?: string; phone: string }): Promise<{ ok: boolean; already?: boolean }> {
+    return req('/notify', { method: 'POST', body: JSON.stringify(payload) });
   },
   getOrder(id: string): Promise<{ order: Order }> {
     return req(`/orders/${id}`);
   },
-  getOrders(email: string): Promise<{ orders: Order[] }> {
-    return req(`/orders?email=${encodeURIComponent(email)}`);
+  getOrders(phone: string): Promise<{ orders: Order[] }> {
+    return req(`/orders?phone=${encodeURIComponent(phone)}`);
   },
-  login(email: string, password: string): Promise<{ user: User; token: string }> {
-    return req('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+  login(phone: string, password: string): Promise<{ user: User; token: string }> {
+    return req('/auth/login', { method: 'POST', body: JSON.stringify({ phone, password }) });
   },
-  register(name: string, email: string, password: string): Promise<{ user: User; token: string }> {
-    return req('/auth/register', { method: 'POST', body: JSON.stringify({ name, email, password }) });
+  register(name: string, phone: string, password: string): Promise<{ user: User; token: string }> {
+    return req('/auth/register', { method: 'POST', body: JSON.stringify({ name, phone, password }) });
   },
 };

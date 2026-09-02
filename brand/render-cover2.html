@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts-embed.css">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1600px;height:900px;overflow:hidden}
+  .stage{position:relative;width:1600px;height:900px;
+    background:
+      radial-gradient(circle at 26% 50%, rgba(150,70,160,.18) 0%, rgba(0,0,0,0) 52%),
+      linear-gradient(150deg, #17101d 0%, #0d0912 55%, #08060b 100%);
+    font-family:'Montserrat',sans-serif;overflow:hidden}
+  .grain{position:absolute;inset:0;opacity:.045;mix-blend-mode:overlay;pointer-events:none;background-size:300px 300px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .frame{position:absolute;inset:34px;border:1px solid rgba(180,92,187,.30);pointer-events:none}
+  .emblem{position:absolute;left:120px;top:50%;transform:translateY(-50%);width:560px;height:560px}
+  .lock{position:absolute;left:770px;top:50%;transform:translateY(-50%);width:700px}
+  .kick{font-size:22px;letter-spacing:.34em;text-transform:uppercase;color:#c06fc8;font-weight:600;padding-left:.34em}
+  .name{font-family:'Playfair Display',serif;font-weight:500;color:#f5f5f6;font-size:132px;line-height:1;
+    letter-spacing:-.015em;margin:26px 0 0}
+  .name .co{font-size:66px;color:#bd63c5;position:relative;top:.5em}
+  .rule{width:210px;height:1.5px;background:linear-gradient(90deg,rgba(180,92,187,.9),transparent);margin:34px 0 26px}
+  .tag{font-size:26px;letter-spacing:.10em;color:rgba(245,245,246,.82);font-weight:400}
+  .site{margin-top:40px;font-size:20px;letter-spacing:.22em;text-transform:uppercase;color:rgba(245,245,246,.5);font-weight:500;padding-left:.22em}
+</style></head>
+<body><div class="stage">
+  <div class="frame"></div>
+  <svg class="emblem" viewBox="0 0 1000 1000">
+    <defs>
+      <path id="top" d="M 115 500 A 385 385 0 0 1 885 500" fill="none"/>
+      <path id="bot" d="M 130 500 A 370 370 0 0 0 870 500" fill="none"/>
+    </defs>
+    <circle cx="500" cy="500" r="455" fill="none" stroke="#b45cbb" stroke-opacity="0.85" stroke-width="2.5"/>
+    <circle cx="500" cy="500" r="438" fill="none" stroke="#b45cbb" stroke-opacity="0.35" stroke-width="1.2"/>
+    <circle cx="500" cy="500" r="330" fill="none" stroke="#b45cbb" stroke-opacity="0.35" stroke-width="1.2"/>
+    <text font-family="Montserrat" font-weight="600" font-size="27" letter-spacing="8" fill="rgba(245,245,246,.78)">
+      <textPath href="#top" startOffset="50%" text-anchor="middle">ГОТОВЫЕ ОБРАЗЫ</textPath></text>
+    <text font-family="Montserrat" font-weight="600" font-size="27" letter-spacing="8" fill="rgba(245,245,246,.78)">
+      <textPath href="#bot" startOffset="50%" text-anchor="middle">ТАШКЕНТ</textPath></text>
+    <g fill="#b45cbb">
+      <rect x="86" y="491" width="18" height="18" transform="rotate(45 95 500)"/>
+      <rect x="896" y="491" width="18" height="18" transform="rotate(45 905 500)"/>
+    </g>
+    <text x="500" y="512" text-anchor="middle" dominant-baseline="central"
+      font-family="Playfair Display" font-weight="500" font-size="150" letter-spacing="-1" fill="#f5f5f6">JoJo<tspan font-size="72" dy="36" fill="#bd63c5">.co</tspan></text>
+  </svg>
+  <div class="lock">
+    <div class="kick">Магазин одежды</div>
+    <div class="name">JoJo<span class="co">.co</span></div>
+    <div class="rule"></div>
+    <div class="tag">Готовые образы и отдельные вещи · Ташкент</div>
+    <div class="site">jojocorp.uz</div>
+  </div>
+  <div class="grain"></div>
+</div></body></html>
