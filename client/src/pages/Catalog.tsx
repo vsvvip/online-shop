@@ -17,6 +17,7 @@ const COLORS = [
   { key: 'green', hex: '#3a6b4f' },
   { key: 'beige', hex: '#c8b18a' },
   { key: 'brown', hex: '#5a3a24' },
+  { key: 'red', hex: '#c0392b' },
 ];
 const SORTS = ['popular', 'price-asc', 'price-desc', 'new', 'rating'];
 

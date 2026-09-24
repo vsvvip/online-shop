@@ -245,7 +245,7 @@
         <div class="grid g2">
           <div><label>Размеры (через запятую)</label><input id="i_sizes" placeholder="S, M, L, XL или 40, 41, 42" /></div>
           <div><label>Цвета (англ., через запятую)</label><input id="i_colors" placeholder="black, white, gray" />
-            <div class="hint">Допустимые: black, white, gray, blue, beige, green, brown</div>
+            <div class="hint">Допустимые: black, white, gray, blue, beige, green, brown, red (серый — именно gray, не grey)</div>
           </div>
         </div>
 
@@ -340,7 +340,7 @@
         <div class="grid g2" style="margin-top:14px">
           <div><label>Размеры (через запятую)</label><input id="l_sizes" placeholder="S, M, L, XL" /></div>
           <div><label>Цвета (англ., через запятую)</label><input id="l_colors" placeholder="black, white, gray" />
-            <div class="hint">Необязательно. Допустимые: black, white, gray, blue, beige, green, brown</div>
+            <div class="hint">Необязательно. Допустимые: black, white, gray, blue, beige, green, brown, red (серый — именно gray, не grey)</div>
           </div>
         </div>
         <div class="field" style="margin-top:14px">
@@ -577,7 +577,7 @@
     const SEASONS = [['summer','Лето'],['autumn','Осень'],['winter','Зима'],['spring','Весна']];
     const CAT_LABEL = Object.fromEntries(CATS);
     const SLOT_LABEL = {top:'Верх',bottom:'Низ',shoes:'Обувь',outer:'Верхняя одежда',head:'Головной убор',accessory:'Аксессуар'};
-    const COLOR_LABEL = {black:'Чёрный',white:'Белый',gray:'Серый',blue:'Синий',beige:'Бежевый',green:'Зелёный',brown:'Коричневый'};
+    const COLOR_LABEL = {black:'Чёрный',white:'Белый',gray:'Серый',grey:'Серый',blue:'Синий',beige:'Бежевый',green:'Зелёный',brown:'Коричневый',red:'Красный'};
 
     function toast(msg, isErr) {
       const el = document.createElement('div');
@@ -825,7 +825,7 @@
       const el = $(prefix + '_colors');
       return el ? el.value.split(',').map((s) => s.trim()).filter(Boolean) : [];
     }
-    const SS_COLOR_HEX = { black: '#111', white: '#eee', gray: '#888', blue: '#274690', beige: '#c8b18a', green: '#3a6b4f', brown: '#5a3a24' };
+    const SS_COLOR_HEX = { black: '#111', white: '#eee', gray: '#888', grey: '#888', blue: '#274690', beige: '#c8b18a', green: '#3a6b4f', brown: '#5a3a24', red: '#c0392b' };
     // Read the { colour: { size: qty } } matrix out of the current inputs.
     function readVariantStock(prefix) {
       const m = {};
@@ -1406,7 +1406,7 @@
     $('reloadTickets').onclick = loadTickets;
 
     // --- waitlist: «сообщить о поступлении» ---
-    var WL_COLORS = { black: 'Чёрный', white: 'Белый', gray: 'Серый', blue: 'Синий', green: 'Зелёный', beige: 'Бежевый', brown: 'Коричневый' };
+    var WL_COLORS = { black: 'Чёрный', white: 'Белый', gray: 'Серый', grey: 'Серый', blue: 'Синий', green: 'Зелёный', beige: 'Бежевый', brown: 'Коричневый', red: 'Красный' };
     async function loadWaitlist(){
       $('wlRows').innerHTML = '<tr><td colspan="7" class="muted">Загрузка…</td></tr>';
       try {

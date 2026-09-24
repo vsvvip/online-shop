@@ -9,7 +9,7 @@ import Carousel3D from '../components/Carousel3D';
 import { IconHeart, IconBag, IconTruck, IconRefresh, IconMinus, IconPlus, IconChevron, IconCheck, IconSparkle } from '../components/icons';
 
 const COLOR_HEX: Record<string, string> = {
-  black: '#111', white: '#eee', gray: '#888', blue: '#274690', beige: '#c8b18a', green: '#3a6b4f', brown: '#5a3a24',
+  black: '#111', white: '#eee', gray: '#888', grey: '#888', blue: '#274690', beige: '#c8b18a', green: '#3a6b4f', brown: '#5a3a24', red: '#c0392b',
 };
 
 export default function Product() {
