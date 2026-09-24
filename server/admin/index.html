@@ -304,10 +304,10 @@
         <button type="submit" class="btn btn-gold" id="i_saveBtn">Сохранить вещь</button>
       </form>
 
-      <!-- ===== 2. СОЗДАТЬ ОБРАЗ ИЗ ВЕЩЕЙ ===== -->
+      <!-- ===== 2. СОЗДАТЬ ОБРАЗ ===== -->
       <div class="eyebrow" style="margin-top:8px">Готовые образы</div>
-      <h1>Создать образ из вещей</h1>
-      <p class="muted" style="margin-top:0">Собери «лук» из уже добавленных вещей — цена, состав и фото подтянутся из них автоматически.</p>
+      <h1>Создать образ</h1>
+      <p class="muted" style="margin-top:0">Добавь образ сразу — укажи цену, фото и состав вручную. Или отметь уже добавленные вещи — тогда цена, состав и фото подтянутся из них автоматически.</p>
 
       <form id="lookForm" class="card look">
         <div class="form-head">
@@ -318,13 +318,19 @@
         <div class="field"><label>Название образа</label><input id="l_name" placeholder="Напр. Классика" /></div>
 
         <div class="field">
-          <label>Вещи в образе (отметь галочками)</label>
+          <label>Вещи из магазина (необязательно — отметь, если образ собран из добавленных вещей)</label>
           <div class="comp-list" id="l_componentsList"></div>
           <div class="sum-line"><span class="muted">Сумма выбранных вещей:</span> <b id="l_componentsSum">0 сум</b></div>
         </div>
 
+        <div class="field">
+          <label>Состав образа вручную (по одной вещи в строке)</label>
+          <textarea id="l_items" placeholder="Футболка Basic | Basic futbolka&#10;Шорты Chino | Chino shortik&#10;Кроссовки White"></textarea>
+          <div class="hint">Для образа, который не собирается из вещей выше. Можно «RU | UZ» через вертикальную черту, можно только по-русски. Если отмечены вещи из магазина — состав берётся из них.</div>
+        </div>
+
         <div class="grid g3">
-          <div><label>Цена образа (сум)</label><input id="l_price" type="number" min="0" placeholder="авто" />
+          <div><label>Цена образа (сум)</label><input id="l_price" type="number" min="0" placeholder="авто из вещей или вручную" />
             <div class="hint" id="l_priceHint"></div>
           </div>
           <div><label>Старая цена (для скидки на комплект)</label><input id="l_originalPrice" type="number" min="0" placeholder="напр. полная сумма" /></div>
@@ -333,7 +339,9 @@
 
         <div class="grid g2" style="margin-top:14px">
           <div><label>Размеры (через запятую)</label><input id="l_sizes" placeholder="S, M, L, XL" /></div>
-          <div></div>
+          <div><label>Цвета (англ., через запятую)</label><input id="l_colors" placeholder="black, white, gray" />
+            <div class="hint">Необязательно. Допустимые: black, white, gray, blue, beige, green, brown</div>
+          </div>
         </div>
         <div class="field" style="margin-top:14px">
           <label>Остаток по размерам (шт.)</label>
@@ -351,7 +359,7 @@
         </div>
 
         <div class="field" style="margin-top:14px">
-          <label>Фото образа (необязательно — иначе возьмём фото выбранных вещей)</label>
+          <label>Фото образа (обязательно, если не выбраны вещи из магазина — иначе возьмём их фото)</label>
           <div class="uploader" id="l_DropZone">
             <input id="l_FileInput" type="file" accept="image/*" multiple hidden />
             <button type="button" class="btn btn-out" id="l_PickBtn">📷 Загрузить фото</button>
@@ -862,6 +870,19 @@
     $('i_sizes').addEventListener('input', () => buildVariantStock('i', sizesFromInput('i'), colorsFromInput('i')));
     $('i_colors').addEventListener('input', () => buildVariantStock('i', sizesFromInput('i'), colorsFromInput('i')));
     $('l_sizes').addEventListener('input', () => buildVariantStock('l', sizesFromInput('l'), colorsFromInput('l')));
+    $('l_colors').addEventListener('input', () => buildVariantStock('l', sizesFromInput('l'), colorsFromInput('l')));
+
+    // Manual look composition: one item per line, optional "RU | UZ".
+    function parseLookItems(text) {
+      return String(text || '').split('\n').map((line) => line.trim()).filter(Boolean).map((line) => {
+        const [ru, uz] = line.split('|').map((s) => s.trim());
+        return { name: { ru, uz: uz || ru } };
+      }).filter((it) => it.name.ru);
+    }
+    const lookItemsToText = (items) => (items || []).map((it) => {
+      const n = it.name || {};
+      return n.uz && n.uz !== n.ru ? n.ru + ' | ' + n.uz : (n.ru || '');
+    }).join('\n');
 
     // --- ITEM form: fill / reset / edit ---
     function fillItem(l) {
@@ -905,6 +926,9 @@
       $('l_originalPrice').value = (l.originalPrice && l.originalPrice !== l.price) ? l.originalPrice : '';
       $('l_stock').value = l.stock ?? '';
       $('l_sizes').value = (l.sizes || []).join(', ');
+      $('l_colors').value = (l.colors || []).join(', ');
+      // Composition is only hand-edited for looks not built from store items.
+      $('l_items').value = (l.componentIds && l.componentIds.length) ? '' : lookItemsToText(l.items);
       buildVariantStock('l', l.sizes || [], l.colors || [], l.stockByVariant || {});
       setChecks('l_catChecks', l.categories && l.categories.length ? l.categories : (l.category ? [l.category] : []));
       setChecks('l_seasonChecks', l.seasons && l.seasons.length ? l.seasons : (l.season && l.season !== 'all' ? [l.season] : []));
@@ -979,13 +1003,19 @@
         componentIds,
         price: $('l_price').value, originalPrice: $('l_originalPrice').value, stock: $('l_stock').value,
         categories: getChecks('l_catChecks'), seasons: getChecks('l_seasonChecks'),
-        sizes: $('l_sizes').value, stockByVariant: readVariantStock('l'),
+        sizes: $('l_sizes').value, colors: $('l_colors').value, stockByVariant: readVariantStock('l'),
+        items: parseLookItems($('l_items').value),
         images: lookImages,
         description: { ru: $('l_desc_ru').value, uz: $('l_desc_uz').value },
       };
       if (!body.name.trim()) { toast('Укажите название образа', true); return; }
-      if (!componentIds.length) { toast('Отметь вещи, из которых состоит образ', true); return; }
       if (!body.categories.length) { toast('Отметь хотя бы одну категорию', true); return; }
+      // Built directly (no store items ticked): everything the items would supply must be entered by hand.
+      if (!componentIds.length) {
+        if (!body.price || Number(body.price) <= 0) { toast('Укажите цену образа', true); return; }
+        if (!lookImages.length) { toast('Добавь хотя бы одно фото образа', true); return; }
+        if (!body.items.length) { toast('Укажите состав образа или отметь вещи из магазина', true); return; }
+      }
       $('l_saveBtn').disabled = true;
       try {
         if (editingLookId) { await api('/api/admin/looks/' + editingLookId, { method: 'PUT', body: JSON.stringify(body) }); toast('Изменения сохранены'); }

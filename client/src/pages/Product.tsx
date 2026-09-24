@@ -192,6 +192,7 @@ export default function Product() {
 
           {/* Composition (only for bundles) */}
           {look.kind !== 'item' ? (
+            look.items.length > 0 && (
             <div className="mt-7 card p-5">
               <h3 className="label mb-3">{t('product.composition')}</h3>
               <ul className="space-y-2">
@@ -203,6 +204,7 @@ export default function Product() {
                 ))}
               </ul>
             </div>
+            )
           ) : (
             look.slot && (
               <div className="mt-7 flex items-center gap-3 text-sm text-[var(--muted)]">
